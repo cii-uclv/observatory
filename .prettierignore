@@ -37,6 +37,9 @@ next-env.d.ts
 # Generated files
 *.generated.*
 
+# Vendored/generated skill bundles
+.github/skills
+
 # Lock files
 package-lock.json
 yarn.lock
