@@ -10,9 +10,7 @@
 !.yarn/releases
 !.yarn/versions
 
-#skills
-.agents
-skills-lock.json
+
 
 # testing
 /coverage

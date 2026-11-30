@@ -39,6 +39,7 @@ next-env.d.ts
 
 # Vendored/generated skill bundles
 .github/skills
+.agents/skills
 
 # Lock files
 package-lock.json
