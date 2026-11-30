@@ -1,5 +1,4 @@
-#!/usr/bin/env sh
-. "$(dirname -- "$0")/_/husky.sh"
+
 
 # Pre-push hook
 # Purpose: Run type-check and tests before pushing to remote

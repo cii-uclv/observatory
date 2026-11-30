@@ -56,9 +56,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-#Agents Skill
-.agents
-skills-lock.json
 
 # Codebase index
 .codebase-memory

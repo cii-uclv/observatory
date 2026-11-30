@@ -56,6 +56,8 @@ const eslintConfig = defineConfig([
 		".vercel/**",
 		// Agent skill templates (not part of the app build)
 		".agents/**",
+		// Vendored/generated skill bundles (not part of the app build)
+		".github/skills/**",
 	]),
 
 	// ============================================================================
