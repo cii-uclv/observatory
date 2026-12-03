@@ -102,7 +102,7 @@ export function WorkspaceTopbar({
 
 				{!isDemo && availableRoles.length > 1 && (
 					<Select
-						size="sm"
+						// size="sm"
 						className="hidden w-40 sm:block"
 						aria-label="Rol activo"
 						value={effectiveRole}
