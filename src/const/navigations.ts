@@ -4,6 +4,7 @@ import { NavigationItem } from "@/types/navigations";
 export const NAVIGATION_MAIN: NavigationItem[] = [
 	{ label: "Inicio", href: "/" },
 	{ label: "Quiénes Somos", href: "/about" },
+	{ label: "Roles", href: "/roles" },
 	{ label: "Contacto", href: "/contact" },
 	{ label: "Módulos", href: "/modules", requiresAuth: true },
 ];
@@ -34,5 +35,6 @@ export const NAVIGATION_SECURITY: NavigationItem[] = [
 // Footer legal navigation links
 export const NAVIGATION_FOOTER_LEGAL: NavigationItem[] = [
 	{ label: "Aviso Legal", href: "/legal_notice" },
+	{ label: "Roles del Sistema", href: "/roles" },
 	{ label: "Mapa del Sitio", href: "/site_map" },
 ];
