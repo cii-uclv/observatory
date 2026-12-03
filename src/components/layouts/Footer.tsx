@@ -97,7 +97,7 @@ export function Footer() {
 			{/* Bottom Footer */}
 			<div className="border-background/40 border-t">
 				<div className="mx-auto flex max-w-7xl flex-col items-center justify-between px-6 py-6 md:flex-row">
-					<p className="text-background/40 text-xs">{FOOTER_INFO.copyrigtht_text}</p>
+					<p className="text-background/60 text-xs">{FOOTER_INFO.copyrigtht_text}</p>
 					<nav aria-label="Enlaces secundarios" className="mt-4 flex gap-6 md:mt-0">
 						{/* Footer legal links */}
 						{NAVIGATION_FOOTER_LEGAL.map((item) => (
