@@ -12,3 +12,4 @@
 
 export { Footer } from "./Footer";
 export { Navbar } from "./Navbar";
+export { SiteChrome } from "./SiteChrome";

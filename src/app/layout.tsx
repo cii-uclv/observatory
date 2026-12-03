@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Public_Sans } from "next/font/google";
 
-import { Footer, Navbar } from "@/components/layouts";
+import { SiteChrome } from "@/components/layouts";
 
 import { Providers } from "./providers";
 
@@ -41,9 +41,7 @@ export default function RootLayout({
 				className={` ${publicSans.className} ${geistSans.variable} ${geistMono.variable} antialiased`}
 			>
 				<Providers>
-					<Navbar />
-					<main>{children}</main>
-					<Footer />
+					<SiteChrome>{children}</SiteChrome>
 				</Providers>
 			</body>
 		</html>

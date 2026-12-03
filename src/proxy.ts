@@ -10,10 +10,16 @@ import { type NextRequest, NextResponse } from "next/server";
 
 const ACCESS_TOKEN_COOKIE = "access_token";
 
-const PROTECTED_ROUTE_PREFIXES = ["/modules", "/users", "/intranet_acces"] as const;
+const WORKSPACE_PREFIX = "/panel";
 
-function isProtectedPath(pathname: string): boolean {
-	return PROTECTED_ROUTE_PREFIXES.some(
+const LEGACY_PROTECTED_PREFIXES = ["/modules", "/users", "/intranet_acces"] as const;
+
+function isWorkspacePath(pathname: string): boolean {
+	return pathname === WORKSPACE_PREFIX || pathname.startsWith(`${WORKSPACE_PREFIX}/`);
+}
+
+function isLegacyProtectedPath(pathname: string): boolean {
+	return LEGACY_PROTECTED_PREFIXES.some(
 		(prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
 	);
 }
@@ -21,18 +27,31 @@ function isProtectedPath(pathname: string): boolean {
 export function proxy(request: NextRequest): NextResponse {
 	const { pathname, search } = request.nextUrl;
 
-	if (!isProtectedPath(pathname) || request.cookies.has(ACCESS_TOKEN_COOKIE)) {
+	if (request.cookies.has(ACCESS_TOKEN_COOKIE)) {
 		return NextResponse.next();
 	}
 
-	const recoverUrl = request.nextUrl.clone();
-	recoverUrl.pathname = "/auth/recover";
-	recoverUrl.search = "";
-	recoverUrl.searchParams.set("next", `${pathname}${search}`);
+	const next = `${pathname}${search}`;
 
-	return NextResponse.redirect(recoverUrl);
+	if (isWorkspacePath(pathname)) {
+		const loginUrl = request.nextUrl.clone();
+		loginUrl.pathname = "/login";
+		loginUrl.search = "";
+		loginUrl.searchParams.set("next", next);
+		return NextResponse.redirect(loginUrl);
+	}
+
+	if (isLegacyProtectedPath(pathname)) {
+		const recoverUrl = request.nextUrl.clone();
+		recoverUrl.pathname = "/auth/recover";
+		recoverUrl.search = "";
+		recoverUrl.searchParams.set("next", next);
+		return NextResponse.redirect(recoverUrl);
+	}
+
+	return NextResponse.next();
 }
 
 export const config = {
-	matcher: ["/modules/:path*", "/users/:path*", "/intranet_acces/:path*"],
+	matcher: ["/panel/:path*", "/modules/:path*", "/users/:path*", "/intranet_acces/:path*"],
 };
