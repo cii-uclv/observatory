@@ -57,3 +57,6 @@ next-env.d.ts
 
 # Codebase index
 .codebase-memory
+
+#opencode config
+.opencode
