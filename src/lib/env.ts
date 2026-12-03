@@ -67,6 +67,31 @@ const envSchema = z.object({
 		.optional()
 		.transform((val) => val === "true" || val === "1"),
 
+	/**
+	 * Data source for domain repositories.
+	 *
+	 * The canonical name is exposed below as `DATA_SOURCE`. The public prefix
+	 * is only needed so Next.js inlines the value in the browser bundle; app
+	 * code must never read `process.env` nor this key directly.
+	 *
+	 * @default "mock"
+	 */
+	NEXT_PUBLIC_DATA_SOURCE: z.enum(["mock", "http"]).default("mock"),
+
+	/**
+	 * Demo mode flag.
+	 *
+	 * Enables the test role selector and the temporary IndexedDB snapshot.
+	 * Only effective when `DATA_SOURCE` is `mock` and it is never enabled by
+	 * default. The canonical name is exposed below as `DEMO_MODE`.
+	 *
+	 * @default false
+	 */
+	NEXT_PUBLIC_DEMO_MODE: z
+		.string()
+		.optional()
+		.transform((val) => val === "true" || val === "1"),
+
 	// ========================================================================
 	// Private Environment Variables (server-only)
 	// ========================================================================
@@ -229,6 +254,33 @@ export const isProduction = env.NEXT_PUBLIC_ENV === "production";
 export const isDebug = env.NEXT_PUBLIC_DEBUG === true;
 
 /**
+ * Data source used by domain repositories.
+ *
+ * - `mock`: every domain except auth reads from `src/lib/mock`.
+ * - `http`: future adapter connected to the backend contract.
+ *
+ * Only `src/lib/env.ts` reads the underlying environment value.
+ */
+export const DATA_SOURCE = env.NEXT_PUBLIC_DATA_SOURCE;
+
+/**
+ * Whether domain repositories use the mock data source.
+ */
+export const isMockDataSource = DATA_SOURCE === "mock";
+
+/**
+ * Demo flag as declared in the environment (without combining it with the
+ * data source). Prefer `isDemoMode` in application code.
+ */
+export const DEMO_MODE = env.NEXT_PUBLIC_DEMO_MODE === true;
+
+/**
+ * Effective demo mode: requires both the flag and the mock data source.
+ * Controls the test role selector and the IndexedDB snapshot.
+ */
+export const isDemoMode = DEMO_MODE && isMockDataSource;
+
+/**
  * Validate environment variables on module load
  * This ensures we catch missing/invalid variables early
  */
@@ -244,6 +296,8 @@ if (typeof window === "undefined") {
 		NEXT_PUBLIC_APP_VERSION: true,
 		NEXT_PUBLIC_ENV: true,
 		NEXT_PUBLIC_DEBUG: true,
+		NEXT_PUBLIC_DATA_SOURCE: true,
+		NEXT_PUBLIC_DEMO_MODE: true,
 	});
 
 	try {

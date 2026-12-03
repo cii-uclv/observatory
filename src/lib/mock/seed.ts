@@ -1,0 +1,819 @@
+/**
+ * Deterministic demo seed.
+ *
+ * Everything is synthetic and stable: ids, dates and values do not depend on
+ * the current time, so tests and role-by-role walks are reproducible.
+ */
+
+import { formatMockId } from "./ids";
+import type {
+	CatalogoItem,
+	Catalogos,
+	Fuente,
+	HistorialSolicitud,
+	LogAuditoria,
+	MockDatabase,
+	Notificacion,
+	Permiso,
+	Rol,
+	RolCodigo,
+	RolPermiso,
+	Solicitud,
+	UsuarioDemo,
+} from "./types";
+
+export const SEED_VERSION = "1.0.0";
+
+const SEED_BASE_DATE = "2026-01-15T09:00:00.000Z";
+
+function isoAt(hour: number, minute = 0): string {
+	const date = new Date(SEED_BASE_DATE);
+	date.setUTCHours(hour, minute, 0, 0);
+	return date.toISOString();
+}
+
+function dayOffset(days: number, hour = 9, minute = 0): string {
+	const date = new Date(SEED_BASE_DATE);
+	date.setUTCDate(date.getUTCDate() + days);
+	date.setUTCHours(hour, minute, 0, 0);
+	return date.toISOString();
+}
+
+const ROLES: Rol[] = [
+	{
+		codigo: "ADM-S",
+		nombre: "Administrador del Sistema",
+		descripcion: "Administra la plataforma, las cuentas y la configuración general.",
+		es_sistema: false,
+		activo: true,
+	},
+	{
+		codigo: "DIR-E",
+		nombre: "Director Estratégico",
+		descripcion: "Define prioridades estratégicas y arbitra conflictos de pertinencia.",
+		es_sistema: false,
+		activo: true,
+	},
+	{
+		codigo: "ANA-S",
+		nombre: "Analista Senior",
+		descripcion: "Convierte datos validados en análisis, tableros y borradores.",
+		es_sistema: false,
+		activo: true,
+	},
+	{
+		codigo: "GES-I",
+		nombre: "Gestor de Información",
+		descripcion: "Valida fuentes, normaliza metadatos y mantiene vocabularios.",
+		es_sistema: false,
+		activo: true,
+	},
+	{
+		codigo: "ESP-T",
+		nombre: "Especialista Temático",
+		descripcion: "Detecta tendencias y coordina grupos de expertos y webinars.",
+		es_sistema: false,
+		activo: true,
+	},
+	{
+		codigo: "COM-C",
+		nombre: "Comunicador Científico",
+		descripcion: "Revisa el rigor científico y publica informes y boletines.",
+		es_sistema: false,
+		activo: true,
+	},
+	{
+		codigo: "INV-E",
+		nombre: "Investigador Externo",
+		descripcion: "Propone fuentes y solicita informes específicos.",
+		es_sistema: false,
+		activo: true,
+	},
+	{
+		codigo: "USR-P",
+		nombre: "Usuario Público",
+		descripcion: "Consulta la información abierta del Observatorio.",
+		es_sistema: false,
+		activo: true,
+	},
+	{
+		codigo: "SIS-O",
+		nombre: "Sistema (simulación)",
+		descripcion: "Rol automático usado por el modo demo para avanzar estados.",
+		es_sistema: true,
+		activo: true,
+	},
+];
+
+const PERMISOS: Permiso[] = [
+	{
+		codigo: "solicitudes.crear",
+		nombre: "Crear solicitudes",
+		descripcion: "Registrar y enviar solicitudes.",
+		modulo: "M04",
+	},
+	{
+		codigo: "solicitudes.cancelar",
+		nombre: "Cancelar solicitudes",
+		descripcion: "Cancelar solicitudes no finales.",
+		modulo: "M04",
+	},
+	{
+		codigo: "solicitudes.validar",
+		nombre: "Validar solicitudes",
+		descripcion: "Validar fuentes técnica y semánticamente.",
+		modulo: "M05",
+	},
+	{
+		codigo: "conciliaciones.resolver",
+		nombre: "Resolver conciliaciones",
+		descripcion: "Arbitrar conflictos de pertinencia.",
+		modulo: "M05",
+	},
+	{
+		codigo: "fuentes.gestionar",
+		nombre: "Gestionar fuentes",
+		descripcion: "Crear y editar fuentes catalogadas.",
+		modulo: "M06",
+	},
+	{
+		codigo: "cosechas.consultar",
+		nombre: "Consultar cosechas",
+		descripcion: "Ver ejecuciones y programaciones.",
+		modulo: "M07",
+	},
+	{
+		codigo: "analisis.crear",
+		nombre: "Crear análisis",
+		descripcion: "Ejecutar análisis y crear dashboards.",
+		modulo: "M08",
+	},
+	{
+		codigo: "informes.publicar",
+		nombre: "Publicar informes",
+		descripcion: "Revisar y publicar informes.",
+		modulo: "M09",
+	},
+	{
+		codigo: "reportes.programar",
+		nombre: "Programar reportes",
+		descripcion: "Gestionar recurrencia de reportes.",
+		modulo: "M10",
+	},
+	{
+		codigo: "usuarios.gestionar",
+		nombre: "Gestionar usuarios",
+		descripcion: "Crear usuarios y asignar roles.",
+		modulo: "M14",
+	},
+	{
+		codigo: "catalogos.gestionar",
+		nombre: "Gestionar catálogos",
+		descripcion: "Mantener datos maestros.",
+		modulo: "M17",
+	},
+	{
+		codigo: "auditoria.consultar",
+		nombre: "Consultar auditoría",
+		descripcion: "Ver el log y el historial de entidades.",
+		modulo: "M13",
+	},
+	{
+		codigo: "prospectiva.crear",
+		nombre: "Crear prospectiva",
+		descripcion: "Producir prospectiva y productos ESP-T.",
+		modulo: "M15",
+	},
+	{
+		codigo: "suscripciones.gestionar",
+		nombre: "Gestionar suscripciones",
+		descripcion: "Administrar suscripciones propias.",
+		modulo: "M12",
+	},
+];
+
+const ROLE_PERMISSIONS: Record<RolCodigo, string[]> = {
+	"ADM-S": PERMISOS.map((permiso) => permiso.codigo),
+	"DIR-E": [
+		"conciliaciones.resolver",
+		"auditoria.consultar",
+		"cosechas.consultar",
+		"reportes.programar",
+	],
+	"ANA-S": ["analisis.crear", "reportes.programar", "cosechas.consultar"],
+	"GES-I": ["solicitudes.validar", "fuentes.gestionar", "cosechas.consultar"],
+	"ESP-T": ["prospectiva.crear", "analisis.crear"],
+	"COM-C": ["informes.publicar"],
+	"INV-E": [
+		"solicitudes.crear",
+		"solicitudes.cancelar",
+		"reportes.programar",
+		"suscripciones.gestionar",
+	],
+	"USR-P": ["suscripciones.gestionar"],
+	"SIS-O": [],
+};
+
+function usuario(
+	usuarioId: number,
+	username: string,
+	nombres: string,
+	apellidos: string,
+	roles: RolCodigo[]
+): UsuarioDemo {
+	return {
+		usuario_id: usuarioId,
+		nombre_usuario: username,
+		correo_electronico: `${username}@observatorio.test`,
+		nombres,
+		apellidos,
+		roles,
+		es_staff: roles.includes("ADM-S"),
+		activo: true,
+		origen: "seed",
+		creado_en: dayOffset(-30),
+		actualizado_en: dayOffset(-1),
+	};
+}
+
+const USUARIOS: UsuarioDemo[] = [
+	usuario(1, "demo.admin", "Ada", "Administradora", ["ADM-S"]),
+	usuario(2, "demo.direccion", "Diego", "Dirección", ["DIR-E"]),
+	usuario(3, "demo.analisis", "Ana", "Analista", ["ANA-S"]),
+	usuario(4, "demo.gestion", "Gema", "Gestora", ["GES-I"]),
+	usuario(5, "demo.especialista", "Eva", "Especialista", ["ESP-T"]),
+	usuario(6, "demo.comunicacion", "Carla", "Comunicadora", ["COM-C"]),
+	usuario(7, "demo.investigador", "Iván", "Investigador", ["INV-E"]),
+	usuario(8, "demo.publico", "Paula", "Pública", ["USR-P"]),
+	usuario(9, "demo.multirrol", "Marta", "Multirrol", ["INV-E", "ESP-T", "USR-P"]),
+];
+
+const ESTADOS_SOLICITUD: CatalogoItem[] = [
+	["REGISTRADA", "Registrada", 1, "GES-I", false, false, false],
+	["EN_VALIDACION_TECNICA", "En validación técnica", 2, "GES-I", false, false, false],
+	[
+		"PENDIENTE_DECISION_INV_E_TECNICA",
+		"Pendiente decisión INV-E (técnica)",
+		3,
+		"INV-E",
+		false,
+		true,
+		false,
+	],
+	["EN_VALIDACION_SEMANTICA", "En validación semántica", 4, "GES-I", false, false, false],
+	[
+		"PENDIENTE_DECISION_INV_E_PERTINENCIA",
+		"Pendiente decisión INV-E (pertinencia)",
+		5,
+		"INV-E",
+		false,
+		true,
+		false,
+	],
+	["EN_CONCILIACION", "En conciliación", 6, "DIR-E", false, true, false],
+	["VALIDADA_ALMACENADA", "Validada y almacenada", 7, "GES-I", false, false, false],
+	["EN_COSECHA", "En cosecha", 8, "SIS-O", true, false, false],
+	["EN_NORMALIZACION_METADATOS", "En normalización de metadatos", 9, "SIS-O", true, false, false],
+	["SIN_FUENTES_VALIDAS", "Sin fuentes válidas", 10, "INV-E", false, true, false],
+	["EN_ANALISIS", "En análisis", 11, "ANA-S", false, false, false],
+	["EN_REVISION_EDITORIAL", "En revisión editorial", 12, "COM-C", false, true, false],
+	["PUBLICADA", "Publicada", 13, "—", false, false, true],
+	["CANCELADA", "Cancelada", 14, "—", false, false, true],
+	["EXPIRADA", "Expirada", 15, "SIS-O", true, false, true],
+	["RECURRENTE_ACTIVA", "Recurrente activa", 16, "SIS-O", true, false, false],
+	[
+		"PENDIENTE_CONFIRMACION_FUENTES_GES_I",
+		"Pendiente confirmación de fuentes (GES-I)",
+		17,
+		"INV-E",
+		false,
+		true,
+		false,
+	],
+].map(([codigo, nombre, orden, actor, automatico, requiereAccion, esFinal]) => ({
+	codigo: codigo as string,
+	nombre: nombre as string,
+	orden: orden as number,
+	activo: true,
+	metadata: {
+		actor_responsable: actor as string,
+		automatico: automatico as boolean,
+		requiere_accion: requiereAccion as boolean,
+		es_final: esFinal as boolean,
+	},
+}));
+
+const TIPOS_FUENTE: CatalogoItem[] = [
+	{ codigo: "personas", nombre: "Personas", orden: 1 },
+	{ codigo: "patentes", nombre: "Patentes", orden: 2 },
+	{ codigo: "proyectos", nombre: "Proyectos", orden: 3 },
+	{ codigo: "financiamientos", nombre: "Financiamientos", orden: 4 },
+	{ codigo: "publicaciones", nombre: "Publicaciones", orden: 5 },
+	{ codigo: "organizaciones", nombre: "Organizaciones", orden: 6 },
+	{ codigo: "productos", nombre: "Productos", orden: 7 },
+	{ codigo: "eventos", nombre: "Eventos", orden: 8 },
+].map((item) => ({ ...item, activo: true }));
+
+const EJES_TEMATICOS: CatalogoItem[] = [
+	"Salud",
+	"Agroalimentario",
+	"Energía",
+	"Medio Ambiente",
+	"Tecnologías de la Información",
+	"Educación",
+	"Industria",
+	"Sociedad",
+	"Biotecnología",
+].map((nombre, index) => ({
+	codigo: nombre.toLowerCase().replace(/\s+/g, "-"),
+	nombre,
+	orden: index + 1,
+	activo: true,
+}));
+
+const TIPOS_PROTOCOLO: CatalogoItem[] = [
+	{
+		codigo: "sin_protocolo",
+		nombre: "Sin protocolo",
+		activo: true,
+		metadata: { soporta_paginacion: false },
+	},
+	{ codigo: "oaipmh", nombre: "OAI-PMH", activo: true, metadata: { soporta_paginacion: true } },
+	{ codigo: "oaiore", nombre: "OAI-ORE", activo: true, metadata: { soporta_paginacion: false } },
+	{ codigo: "api", nombre: "API", activo: true, metadata: { soporta_paginacion: true } },
+	{ codigo: "rss", nombre: "RSS", activo: true, metadata: { soporta_paginacion: false } },
+	{ codigo: "sparql", nombre: "SPARQL", activo: true, metadata: { soporta_paginacion: true } },
+	{ codigo: "z3950", nombre: "Z39.50", activo: true, metadata: { soporta_paginacion: true } },
+];
+
+const PERIODICIDADES: CatalogoItem[] = [
+	{ codigo: "unica", nombre: "Única", orden: 1, activo: true, metadata: { dias: 0 } },
+	{ codigo: "diaria", nombre: "Diaria", orden: 2, activo: true, metadata: { dias: 1 } },
+	{ codigo: "semanal", nombre: "Semanal", orden: 3, activo: true, metadata: { dias: 7 } },
+	{ codigo: "quincenal", nombre: "Quincenal", orden: 4, activo: true, metadata: { dias: 15 } },
+	{ codigo: "mensual", nombre: "Mensual", orden: 5, activo: true, metadata: { dias: 30 } },
+	{ codigo: "trimestral", nombre: "Trimestral", orden: 6, activo: true, metadata: { dias: 90 } },
+	{
+		codigo: "cuatrimestral",
+		nombre: "Cuatrimestral",
+		orden: 7,
+		activo: true,
+		metadata: { dias: 120 },
+	},
+	{ codigo: "semestral", nombre: "Semestral", orden: 8, activo: true, metadata: { dias: 180 } },
+	{ codigo: "anual", nombre: "Anual", orden: 9, activo: true, metadata: { dias: 360 } },
+];
+
+const NIVELES_PRIORIDAD: CatalogoItem[] = [
+	{ codigo: "baja", nombre: "Baja", orden: 1, activo: true },
+	{ codigo: "media", nombre: "Media", orden: 2, activo: true },
+	{ codigo: "alta", nombre: "Alta", orden: 3, activo: true },
+];
+
+const TIPOS_EVENTO: CatalogoItem[] = [
+	"FORMULARIO_INCOMPLETO",
+	"SOLICITUD_REGISTRADA",
+	"FUENTE_RECHAZADA_TECNICA",
+	"FUENTE_RECHAZADA_PERTINENCIA",
+	"CASO_CONCILIACION_ASIGNADO",
+	"RESOLUCION_CONCILIACION",
+	"SOLICITUD_VALIDADA",
+	"DATOS_INSUFICIENTES",
+	"REQUERIMIENTO_EDICION",
+	"SOLICITUD_PUBLICADA",
+	"SUSCRIPCION_NUEVO_INFORME",
+	"NUEVA_FUENTE_DISPONIBLE",
+	"RECORDATORIO_VERIFICACION",
+	"BIENVENIDA",
+].map((codigo, index) => ({ codigo, nombre: codigo, orden: index + 1, activo: true }));
+
+const ESTADOS_PUBLICACION: CatalogoItem[] = [
+	{ codigo: "borrador", nombre: "Borrador", orden: 1, activo: true, metadata: { es_final: false } },
+	{
+		codigo: "en_revision",
+		nombre: "En revisión",
+		orden: 2,
+		activo: true,
+		metadata: { es_final: false },
+	},
+	{ codigo: "aprobado", nombre: "Aprobado", orden: 3, activo: true, metadata: { es_final: false } },
+	{
+		codigo: "publicado",
+		nombre: "Publicado",
+		orden: 4,
+		activo: true,
+		metadata: { es_final: true },
+	},
+	{
+		codigo: "archivado",
+		nombre: "Archivado",
+		orden: 5,
+		activo: true,
+		metadata: { es_final: true },
+	},
+];
+
+const NIVELES_ACCESO: CatalogoItem[] = [
+	{ codigo: "interno", nombre: "Interno", orden: 1, activo: true },
+	{ codigo: "cliente", nombre: "Cliente", orden: 2, activo: true },
+	{ codigo: "embargado", nombre: "Embargado", orden: 3, activo: true },
+	{ codigo: "publico", nombre: "Público", orden: 4, activo: true },
+];
+
+const ESTADOS_RECURSO: CatalogoItem[] = [
+	{
+		codigo: "activa",
+		nombre: "Activa",
+		orden: 1,
+		activo: true,
+		metadata: { permite_cosecha: true },
+	},
+	{
+		codigo: "inactiva",
+		nombre: "Inactiva",
+		orden: 2,
+		activo: true,
+		metadata: { permite_cosecha: false },
+	},
+	{
+		codigo: "obsoleta",
+		nombre: "Obsoleta",
+		orden: 3,
+		activo: true,
+		metadata: { permite_cosecha: false },
+	},
+	{
+		codigo: "suspendida",
+		nombre: "Suspendida",
+		orden: 4,
+		activo: true,
+		metadata: { permite_cosecha: false },
+	},
+];
+
+const TIPOS_OBJETIVO_SUSCRIPCION: CatalogoItem[] = [
+	{
+		codigo: "eje",
+		nombre: "Eje temático",
+		orden: 1,
+		activo: true,
+		metadata: { campo: "eje_tematico" },
+	},
+	{
+		codigo: "palabra_clave",
+		nombre: "Palabra clave",
+		orden: 2,
+		activo: true,
+		metadata: { campo: "palabra_clave" },
+	},
+	{
+		codigo: "tipo_fuente",
+		nombre: "Tipo de fuente",
+		orden: 3,
+		activo: true,
+		metadata: { campo: "tipo_fuente" },
+	},
+];
+
+const CANALES_NOTIFICACION: CatalogoItem[] = [
+	{ codigo: "email", nombre: "Correo electrónico", orden: 1, activo: true },
+	{ codigo: "panel", nombre: "Panel", orden: 2, activo: true },
+];
+
+const FRECUENCIAS_SUSCRIPCION: CatalogoItem[] = [
+	{ codigo: "inmediata", nombre: "Inmediata", orden: 1, activo: true, metadata: { dias: 0 } },
+	{ codigo: "diaria", nombre: "Diaria", orden: 2, activo: true, metadata: { dias: 1 } },
+	{ codigo: "semanal", nombre: "Semanal", orden: 3, activo: true, metadata: { dias: 7 } },
+	{ codigo: "mensual", nombre: "Mensual", orden: 4, activo: true, metadata: { dias: 30 } },
+];
+
+const CATALOGOS: Catalogos = {
+	tipos_fuente: TIPOS_FUENTE,
+	ejes_tematicos: EJES_TEMATICOS,
+	estados_solicitud: ESTADOS_SOLICITUD,
+	tipos_protocolo: TIPOS_PROTOCOLO,
+	periodicidades: PERIODICIDADES,
+	niveles_prioridad: NIVELES_PRIORIDAD,
+	tipos_evento_notificacion: TIPOS_EVENTO,
+	estados_publicacion: ESTADOS_PUBLICACION,
+	niveles_acceso_informe: NIVELES_ACCESO,
+	estados_recurso: ESTADOS_RECURSO,
+	tipos_objetivo_suscripcion: TIPOS_OBJETIVO_SUSCRIPCION,
+	canales_notificacion: CANALES_NOTIFICACION,
+	frecuencias_suscripcion: FRECUENCIAS_SUSCRIPCION,
+};
+
+const SOLICITUDES: Solicitud[] = [
+	{
+		solicitud_id: formatMockId("SOL", 1),
+		titulo: "Vigilancia de patentes en biotecnología",
+		descripcion: "Seguimiento de patentes cubanas en el sector biotecnológico.",
+		estado: "REGISTRADA",
+		prioridad: "alta",
+		eje_tematico: "biotecnologia",
+		periodicidad: "mensual",
+		solicitante_usuario_id: 7,
+		acciones_pendientes: ["enviar", "cancelar"],
+		es_recurrente: true,
+		creado_en: dayOffset(-2),
+		actualizado_en: dayOffset(-2),
+		creado_por: "INV-E",
+	},
+	{
+		solicitud_id: formatMockId("SOL", 2),
+		titulo: "Producción científica en energía renovable",
+		descripcion: "Artículos y proyectos sobre energía solar y eólica.",
+		estado: "EN_VALIDACION_TECNICA",
+		prioridad: "media",
+		eje_tematico: "energia",
+		periodicidad: "unica",
+		solicitante_usuario_id: 7,
+		acciones_pendientes: ["validar_tecnica", "cancelar"],
+		es_recurrente: false,
+		creado_en: dayOffset(-5),
+		actualizado_en: dayOffset(-4),
+		creado_por: "INV-E",
+	},
+	{
+		solicitud_id: formatMockId("SOL", 3),
+		titulo: "Tendencias en tecnologías de la información",
+		descripcion: "Análisis de publicaciones y eventos del sector TIC.",
+		estado: "EN_ANALISIS",
+		prioridad: "media",
+		eje_tematico: "tecnologias-de-la-informacion",
+		periodicidad: "trimestral",
+		solicitante_usuario_id: 9,
+		acciones_pendientes: ["enviar_revision", "cancelar"],
+		es_recurrente: true,
+		creado_en: dayOffset(-20),
+		actualizado_en: dayOffset(-1),
+		creado_por: "INV-E",
+	},
+	{
+		solicitud_id: formatMockId("SOL", 4),
+		titulo: "Mapa de capacidades en salud",
+		descripcion: "Informe publicado sobre capacidades del sistema de salud.",
+		estado: "PUBLICADA",
+		prioridad: "alta",
+		eje_tematico: "salud",
+		periodicidad: "unica",
+		solicitante_usuario_id: 9,
+		acciones_pendientes: [],
+		es_recurrente: false,
+		creado_en: dayOffset(-60),
+		actualizado_en: dayOffset(-10),
+		creado_por: "INV-E",
+	},
+];
+
+const FUENTES: Fuente[] = [
+	{
+		fuente_id: formatMockId("FUE", 1),
+		nombre: "Repositorio institucional de patentes",
+		tipo_fuente: "patentes",
+		protocolo: "oaipmh",
+		url: "https://patentes.observatorio.test/oai",
+		estado: "activa",
+		es_preliminar: false,
+		permite_cosecha: true,
+		creado_en: dayOffset(-120),
+		actualizado_en: dayOffset(-5),
+		creado_por: "GES-I",
+	},
+	{
+		fuente_id: formatMockId("FUE", 2),
+		nombre: "Portal de publicaciones científicas",
+		tipo_fuente: "publicaciones",
+		protocolo: "api",
+		url: "https://publicaciones.observatorio.test/api",
+		estado: "activa",
+		es_preliminar: false,
+		permite_cosecha: true,
+		creado_en: dayOffset(-110),
+		actualizado_en: dayOffset(-3),
+		creado_por: "GES-I",
+	},
+	{
+		fuente_id: formatMockId("FUE", 3),
+		nombre: "Catálogo de proyectos (histórico)",
+		tipo_fuente: "proyectos",
+		protocolo: "sin_protocolo",
+		url: "https://proyectos-antiguos.observatorio.test",
+		estado: "obsoleta",
+		es_preliminar: false,
+		permite_cosecha: false,
+		creado_en: dayOffset(-400),
+		actualizado_en: dayOffset(-200),
+		creado_por: "GES-I",
+	},
+	{
+		fuente_id: formatMockId("FUE", 4),
+		nombre: "Fuente preliminar de investigador",
+		tipo_fuente: "eventos",
+		protocolo: "rss",
+		url: "https://eventos.observatorio.test/rss",
+		estado: "inactiva",
+		es_preliminar: true,
+		permite_cosecha: false,
+		creado_en: dayOffset(-15),
+		actualizado_en: dayOffset(-15),
+		creado_por: "INV-E",
+	},
+];
+
+const HISTORIAL: HistorialSolicitud[] = [
+	{
+		historial_id: formatMockId("HIS", 1),
+		solicitud_id: formatMockId("SOL", 1),
+		estado_anterior: null,
+		estado_nuevo: "REGISTRADA",
+		actor: "INV-E",
+		motivo: "Solicitud creada y enviada.",
+		fecha: dayOffset(-2),
+		origen: "seed",
+	},
+	{
+		historial_id: formatMockId("HIS", 2),
+		solicitud_id: formatMockId("SOL", 2),
+		estado_anterior: null,
+		estado_nuevo: "REGISTRADA",
+		actor: "INV-E",
+		motivo: "Solicitud creada y enviada.",
+		fecha: dayOffset(-5),
+		origen: "seed",
+	},
+	{
+		historial_id: formatMockId("HIS", 3),
+		solicitud_id: formatMockId("SOL", 2),
+		estado_anterior: "REGISTRADA",
+		estado_nuevo: "EN_VALIDACION_TECNICA",
+		actor: "SIS-O",
+		motivo: "Envío automático a validación técnica.",
+		fecha: dayOffset(-4),
+		origen: "seed",
+	},
+	{
+		historial_id: formatMockId("HIS", 4),
+		solicitud_id: formatMockId("SOL", 3),
+		estado_anterior: "EN_NORMALIZACION_METADATOS",
+		estado_nuevo: "EN_ANALISIS",
+		actor: "SIS-O",
+		motivo: "Metadatos normalizados y deduplicados.",
+		fecha: dayOffset(-1),
+		origen: "seed",
+	},
+	{
+		historial_id: formatMockId("HIS", 5),
+		solicitud_id: formatMockId("SOL", 4),
+		estado_anterior: "EN_REVISION_EDITORIAL",
+		estado_nuevo: "PUBLICADA",
+		actor: "COM-C",
+		motivo: "Informe aprobado y publicado.",
+		fecha: dayOffset(-10),
+		origen: "seed",
+	},
+];
+
+const NOTIFICACIONES: Notificacion[] = [
+	{
+		notificacion_id: formatMockId("NOT", 1),
+		tipo_evento: "SOLICITUD_REGISTRADA",
+		destinatario_rol: "GES-I",
+		destinatario_usuario_id: 4,
+		mensaje: "Nueva solicitud registrada para validación técnica.",
+		solicitud_id: formatMockId("SOL", 1),
+		conciliacion_id: null,
+		accion_url: "/panel/validacion/SOL-0001",
+		leida: false,
+		fecha_creacion: dayOffset(-2),
+		fecha_lectura: null,
+		origen: "seed",
+	},
+	{
+		notificacion_id: formatMockId("NOT", 2),
+		tipo_evento: "FUENTE_RECHAZADA_TECNICA",
+		destinatario_rol: "INV-E",
+		destinatario_usuario_id: 7,
+		mensaje: "Una fuente no pasó la validación técnica.",
+		solicitud_id: formatMockId("SOL", 2),
+		conciliacion_id: null,
+		accion_url: "/panel/solicitudes/SOL-0002",
+		leida: false,
+		fecha_creacion: dayOffset(-3),
+		fecha_lectura: null,
+		origen: "seed",
+	},
+	{
+		notificacion_id: formatMockId("NOT", 3),
+		tipo_evento: "SOLICITUD_PUBLICADA",
+		destinatario_rol: "INV-E",
+		destinatario_usuario_id: 9,
+		mensaje: "Tu informe está disponible.",
+		solicitud_id: formatMockId("SOL", 4),
+		conciliacion_id: null,
+		accion_url: "/panel/solicitudes/SOL-0004",
+		leida: true,
+		fecha_creacion: dayOffset(-10),
+		fecha_lectura: dayOffset(-9),
+		origen: "seed",
+	},
+	{
+		notificacion_id: formatMockId("NOT", 4),
+		tipo_evento: "REQUERIMIENTO_EDICION",
+		destinatario_rol: "ANA-S",
+		destinatario_usuario_id: 3,
+		mensaje: "El comunicador solicitó ajustes al informe.",
+		solicitud_id: null,
+		conciliacion_id: null,
+		accion_url: "/panel/informes",
+		leida: false,
+		fecha_creacion: dayOffset(-1),
+		fecha_lectura: null,
+		origen: "seed",
+	},
+];
+
+const LOGS_AUDITORIA: LogAuditoria[] = [
+	{
+		log_id: formatMockId("AUD", 1),
+		entidad_tipo: "fuente",
+		entidad_id: formatMockId("FUE", 1),
+		operacion: "crear",
+		actor_rol: "GES-I",
+		actor_usuario_id: 4,
+		justificacion: null,
+		valores_anteriores: null,
+		valores_nuevos: { nombre: "Repositorio institucional de patentes" },
+		fecha: dayOffset(-120),
+		origen: "seed",
+	},
+	{
+		log_id: formatMockId("AUD", 2),
+		entidad_tipo: "solicitud",
+		entidad_id: formatMockId("SOL", 4),
+		operacion: "publicar",
+		actor_rol: "COM-C",
+		actor_usuario_id: 6,
+		justificacion: "Informe aprobado por revisión editorial.",
+		valores_anteriores: { estado: "EN_REVISION_EDITORIAL" },
+		valores_nuevos: { estado: "PUBLICADA" },
+		fecha: dayOffset(-10),
+		origen: "seed",
+	},
+	{
+		log_id: formatMockId("AUD", 3),
+		entidad_tipo: "usuario",
+		entidad_id: "9",
+		operacion: "asignar",
+		actor_rol: "ADM-S",
+		actor_usuario_id: 1,
+		justificacion: "Usuario de prueba multirol para recorridos de demo.",
+		valores_anteriores: { roles: ["INV-E"] },
+		valores_nuevos: { roles: ["INV-E", "ESP-T", "USR-P"] },
+		fecha: dayOffset(-7),
+		origen: "seed",
+	},
+];
+
+function rolPermisos(): RolPermiso[] {
+	return ROLES.flatMap((rol) =>
+		ROLE_PERMISSIONS[rol.codigo].map((permiso) => ({ rol: rol.codigo, permiso }))
+	);
+}
+
+export function createSeedDatabase(): MockDatabase {
+	return {
+		seed_version: SEED_VERSION,
+		created_at: isoAt(8),
+		updated_at: isoAt(8),
+		roles: ROLES.map((rol) => ({ ...rol })),
+		permisos: PERMISOS.map((permiso) => ({ ...permiso })),
+		rol_permisos: rolPermisos(),
+		usuarios: USUARIOS.map((item) => ({ ...item, roles: [...item.roles] })),
+		catalogos: cloneCatalogos(CATALOGOS),
+		solicitudes: SOLICITUDES.map((item) => ({
+			...item,
+			acciones_pendientes: [...item.acciones_pendientes],
+		})),
+		fuentes: FUENTES.map((item) => ({ ...item })),
+		historial_solicitud: HISTORIAL.map((item) => ({ ...item })),
+		notificaciones: NOTIFICACIONES.map((item) => ({ ...item })),
+		logs_auditoria: LOGS_AUDITORIA.map((item) => ({
+			...item,
+			valores_anteriores: item.valores_anteriores ? { ...item.valores_anteriores } : null,
+			valores_nuevos: item.valores_nuevos ? { ...item.valores_nuevos } : null,
+		})),
+	};
+}
+
+function cloneCatalogos(catalogos: Catalogos): Catalogos {
+	return Object.fromEntries(
+		Object.entries(catalogos).map(([key, items]) => [
+			key,
+			items.map((item: CatalogoItem) => ({
+				...item,
+				metadata: item.metadata ? { ...item.metadata } : undefined,
+			})),
+		])
+	) as unknown as Catalogos;
+}
