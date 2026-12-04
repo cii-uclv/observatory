@@ -6,13 +6,18 @@ export const NAVIGATION_MAIN: NavigationItem[] = [
 	{ label: "Quiénes Somos", href: "/about" },
 	{ label: "Roles", href: "/roles" },
 	{ label: "Contacto", href: "/contact" },
-	{ label: "Módulos", href: "/modules", requiresAuth: true },
 ];
 
-// Call-to-action navigation link
+// Call-to-action navigation link (guest)
 export const NAVIGATION_CTA: NavigationItem = {
 	label: "Iniciar Sesión",
 	href: "/login",
+};
+
+// Call-to-action navigation link (authenticated)
+export const NAVIGATION_PANEL_CTA: NavigationItem = {
+	label: "Ir al panel",
+	href: "/panel",
 };
 
 // Modules navigation links

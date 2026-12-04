@@ -3,7 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 
-import { ChevronDown, CircleAlert, LogOut, ShieldCheck, UserRound } from "lucide-react";
+import {
+	ChevronDown,
+	CircleAlert,
+	LayoutDashboard,
+	LogOut,
+	ShieldCheck,
+	UserRound,
+} from "lucide-react";
 
 import {
 	Alert,
@@ -19,7 +26,7 @@ import {
 	DropdownMenuTrigger,
 	Skeleton,
 } from "@/components/ui";
-import { NAVIGATION_CTA, NAVIGATION_MAIN } from "@/const";
+import { NAVIGATION_CTA, NAVIGATION_MAIN, NAVIGATION_PANEL_CTA } from "@/const";
 import { AuthSession, getRoleLabel, hasAdminRole, useLogout, useSession } from "@/features/auth";
 import { getApiErrorMessage } from "@/lib/api";
 import { buildProfilePath } from "@/lib/auth/redirect";
@@ -98,75 +105,92 @@ export function Navbar() {
 						</ul>
 
 						{/* Session / CTA desktop */}
-						<div className="hidden md:block">
+						<div className="hidden items-center gap-3 md:flex">
 							{isLoading ? (
 								<Skeleton className="h-9 w-28" aria-hidden="true" />
 							) : session ? (
-								<DropdownMenu>
-									<DropdownMenuTrigger asChild>
-										<button
-											type="button"
-											className="border-border bg-card hover:bg-accent focus-visible:ring-ring flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm font-semibold transition focus-visible:ring-2 focus-visible:outline-none"
-											aria-label={`Menú de usuario de ${getDisplayName(session)}`}
-										>
-											<span
-												className="bg-primary text-primary-foreground flex size-7 items-center justify-center rounded-full text-xs font-bold"
-												aria-hidden="true"
+								<>
+									<Link
+										href={NAVIGATION_PANEL_CTA.href}
+										className="bg-chart-1 text-background hover:bg-chart-1/70 rounded-md px-4 py-2 text-sm font-semibold transition"
+										onClick={closeMenu}
+									>
+										{NAVIGATION_PANEL_CTA.label}
+									</Link>
+
+									<DropdownMenu>
+										<DropdownMenuTrigger asChild>
+											<button
+												type="button"
+												className="border-border bg-card hover:bg-accent focus-visible:ring-ring flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm font-semibold transition focus-visible:ring-2 focus-visible:outline-none"
+												aria-label={`Menú de usuario de ${getDisplayName(session)}`}
 											>
-												{getInitials(session)}
-											</span>
-											<span className="max-w-32 truncate">{getDisplayName(session)}</span>
-											<ChevronDown className="size-4 opacity-70" aria-hidden="true" />
-										</button>
-									</DropdownMenuTrigger>
+												<span
+													className="bg-primary text-primary-foreground flex size-7 items-center justify-center rounded-full text-xs font-bold"
+													aria-hidden="true"
+												>
+													{getInitials(session)}
+												</span>
+												<span className="max-w-32 truncate">{getDisplayName(session)}</span>
+												<ChevronDown className="size-4 opacity-70" aria-hidden="true" />
+											</button>
+										</DropdownMenuTrigger>
 
-									<DropdownMenuContent align="end" className="w-64">
-										<DropdownMenuLabel className="flex flex-col gap-1 px-2 py-2">
-											<span className="text-sm font-semibold">{getDisplayName(session)}</span>
-											<span className="text-muted-foreground text-xs font-normal">
-												@{session.user.username}
-											</span>
-											{session.roles.length > 0 && (
-												<div className="mt-1 flex flex-wrap gap-1">
-													{session.roles.map((role) => (
-														<Badge key={role} variant="outline" size="xs">
-															{getRoleLabel(role)}
-														</Badge>
-													))}
-												</div>
-											)}
-										</DropdownMenuLabel>
+										<DropdownMenuContent align="end" className="w-64">
+											<DropdownMenuLabel className="flex flex-col gap-1 px-2 py-2">
+												<span className="text-sm font-semibold">{getDisplayName(session)}</span>
+												<span className="text-muted-foreground text-xs font-normal">
+													@{session.user.username}
+												</span>
+												{session.roles.length > 0 && (
+													<div className="mt-1 flex flex-wrap gap-1">
+														{session.roles.map((role) => (
+															<Badge key={role} variant="outline" size="xs">
+																{getRoleLabel(role)}
+															</Badge>
+														))}
+													</div>
+												)}
+											</DropdownMenuLabel>
 
-										<DropdownMenuSeparator />
+											<DropdownMenuSeparator />
 
-										<DropdownMenuItem asChild>
-											<Link href={buildProfilePath(session.user.username)}>
-												<UserRound className="mr-2 size-4" aria-hidden="true" />
-												Mi perfil
-											</Link>
-										</DropdownMenuItem>
-
-										{isAdmin && (
 											<DropdownMenuItem asChild>
-												<Link href="/users">
-													<ShieldCheck className="mr-2 size-4" aria-hidden="true" />
-													Usuarios
+												<Link href={NAVIGATION_PANEL_CTA.href}>
+													<LayoutDashboard className="mr-2 size-4" aria-hidden="true" />
+													{NAVIGATION_PANEL_CTA.label}
 												</Link>
 											</DropdownMenuItem>
-										)}
 
-										<DropdownMenuSeparator />
+											<DropdownMenuItem asChild>
+												<Link href={buildProfilePath(session.user.username)}>
+													<UserRound className="mr-2 size-4" aria-hidden="true" />
+													Mi perfil
+												</Link>
+											</DropdownMenuItem>
 
-										<DropdownMenuItem
-											className="text-destructive focus:text-destructive"
-											disabled={isLoggingOut}
-											onSelect={handleLogout}
-										>
-											<LogOut className="mr-2 size-4" aria-hidden="true" />
-											{isLoggingOut ? "Cerrando sesión..." : "Cerrar sesión"}
-										</DropdownMenuItem>
-									</DropdownMenuContent>
-								</DropdownMenu>
+											{isAdmin && (
+												<DropdownMenuItem asChild>
+													<Link href="/users">
+														<ShieldCheck className="mr-2 size-4" aria-hidden="true" />
+														Usuarios
+													</Link>
+												</DropdownMenuItem>
+											)}
+
+											<DropdownMenuSeparator />
+
+											<DropdownMenuItem
+												className="text-destructive focus:text-destructive"
+												disabled={isLoggingOut}
+												onSelect={handleLogout}
+											>
+												<LogOut className="mr-2 size-4" aria-hidden="true" />
+												{isLoggingOut ? "Cerrando sesión..." : "Cerrar sesión"}
+											</DropdownMenuItem>
+										</DropdownMenuContent>
+									</DropdownMenu>
+								</>
 							) : (
 								<Link
 									href={NAVIGATION_CTA.href}
@@ -238,6 +262,14 @@ export function Navbar() {
 									</div>
 								)}
 							</div>
+
+							<Link
+								href={NAVIGATION_PANEL_CTA.href}
+								onClick={closeMenu}
+								className="bg-chart-1 text-background hover:bg-chart-1/70 block rounded-md py-2 text-center font-semibold transition"
+							>
+								{NAVIGATION_PANEL_CTA.label}
+							</Link>
 
 							<Link
 								href={buildProfilePath(session.user.username)}
