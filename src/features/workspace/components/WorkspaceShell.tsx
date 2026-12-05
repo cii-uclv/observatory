@@ -7,7 +7,7 @@ import { Info, X } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui";
 
-import { useEffectiveRole } from "../hooks/useEffectiveRole";
+import { useEffectivePermissions } from "../hooks/useEffectivePermissions";
 import { isRouteAllowed } from "../lib/route-access";
 
 import { ForbiddenState } from "./ErrorState";
@@ -62,8 +62,8 @@ function RoleChangeNotice() {
 export function WorkspaceShell({ children, user, onLogout, isLoggingOut }: WorkspaceShellProps) {
 	const [menuOpen, setMenuOpen] = useState(false);
 	const pathname = usePathname();
-	const { effectiveRole } = useEffectiveRole();
-	const allowed = isRouteAllowed(pathname, effectiveRole);
+	const { effectiveRole, permissionSet } = useEffectivePermissions();
+	const allowed = isRouteAllowed(pathname, effectiveRole, permissionSet);
 
 	return (
 		<div className="bg-muted/30 flex min-h-screen">

@@ -32,6 +32,11 @@ export {
 	SELECTABLE_DEMO_ROLES,
 	WORKSPACE_ROLES,
 } from "./const/roles";
+export {
+	type EffectivePermissionsResult,
+	getPermissionsForRole,
+	useEffectivePermissions,
+} from "./hooks/useEffectivePermissions";
 export { EffectiveRoleProvider, useEffectiveRole } from "./hooks/useEffectiveRole";
 export { type MockDashboard, useMockDashboard } from "./hooks/useMockDashboard";
 export { useMockSummary } from "./hooks/useMockSummary";

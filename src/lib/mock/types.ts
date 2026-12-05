@@ -20,23 +20,46 @@ export type RolCodigo =
 export type OrigenDato = "seed" | "demo" | "sistema";
 
 export interface Rol {
-	codigo: RolCodigo;
+	codigo: string;
 	nombre: string;
 	descripcion: string;
 	es_sistema: boolean;
+	es_asignable: boolean;
+	orden: number;
 	activo: boolean;
+	creado_en: string;
+	actualizado_en: string;
 }
 
 export interface Permiso {
 	codigo: string;
+	recurso: string;
+	accion: string;
 	nombre: string;
 	descripcion: string;
 	modulo: string;
 }
 
 export interface RolPermiso {
-	rol: RolCodigo;
+	rol: string;
 	permiso: string;
+}
+
+export interface UsuarioRol {
+	usuario_rol_id: string;
+	usuario_id: number;
+	rol_codigo: string;
+	activo: boolean;
+	fecha_asignacion: string;
+	fecha_vencimiento: string | null;
+	fecha_revocacion: string | null;
+	motivo_asignacion: string;
+	motivo_revocacion: string | null;
+	asignado_por_id: number | null;
+	revocado_por_id: number | null;
+	es_suplencia: boolean;
+	rol_suplido_codigo: string | null;
+	origen: OrigenDato;
 }
 
 export interface UsuarioDemo {
@@ -241,6 +264,7 @@ export interface MockDatabase {
 	roles: Rol[];
 	permisos: Permiso[];
 	rol_permisos: RolPermiso[];
+	usuario_roles: UsuarioRol[];
 	usuarios: UsuarioDemo[];
 	perfiles_usuario: PerfilUsuario[];
 	catalogos: Catalogos;

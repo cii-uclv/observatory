@@ -23,9 +23,10 @@ import type {
 	RolPermiso,
 	Solicitud,
 	UsuarioDemo,
+	UsuarioRol,
 } from "./types";
 
-export const SEED_VERSION = "1.1.0";
+export const SEED_VERSION = "1.2.0";
 
 const SEED_BASE_DATE = "2026-01-15T09:00:00.000Z";
 
@@ -48,172 +49,381 @@ const ROLES: Rol[] = [
 		nombre: "Administrador del Sistema",
 		descripcion: "Administra la plataforma, las cuentas y la configuración general.",
 		es_sistema: false,
+		es_asignable: true,
+		orden: 1,
 		activo: true,
+		creado_en: dayOffset(-90),
+		actualizado_en: dayOffset(-10),
 	},
 	{
 		codigo: "DIR-E",
 		nombre: "Director Estratégico",
 		descripcion: "Define prioridades estratégicas y arbitra conflictos de pertinencia.",
 		es_sistema: false,
+		es_asignable: true,
+		orden: 2,
 		activo: true,
+		creado_en: dayOffset(-90),
+		actualizado_en: dayOffset(-10),
 	},
 	{
 		codigo: "ANA-S",
 		nombre: "Analista Senior",
 		descripcion: "Convierte datos validados en análisis, tableros y borradores.",
 		es_sistema: false,
+		es_asignable: true,
+		orden: 3,
 		activo: true,
+		creado_en: dayOffset(-90),
+		actualizado_en: dayOffset(-10),
 	},
 	{
 		codigo: "GES-I",
 		nombre: "Gestor de Información",
 		descripcion: "Valida fuentes, normaliza metadatos y mantiene vocabularios.",
 		es_sistema: false,
+		es_asignable: true,
+		orden: 4,
 		activo: true,
+		creado_en: dayOffset(-90),
+		actualizado_en: dayOffset(-10),
 	},
 	{
 		codigo: "ESP-T",
 		nombre: "Especialista Temático",
 		descripcion: "Detecta tendencias y coordina grupos de expertos y webinars.",
 		es_sistema: false,
+		es_asignable: true,
+		orden: 5,
 		activo: true,
+		creado_en: dayOffset(-90),
+		actualizado_en: dayOffset(-10),
 	},
 	{
 		codigo: "COM-C",
 		nombre: "Comunicador Científico",
 		descripcion: "Revisa el rigor científico y publica informes y boletines.",
 		es_sistema: false,
+		es_asignable: true,
+		orden: 6,
 		activo: true,
+		creado_en: dayOffset(-90),
+		actualizado_en: dayOffset(-10),
 	},
 	{
 		codigo: "INV-E",
 		nombre: "Investigador Externo",
 		descripcion: "Propone fuentes y solicita informes específicos.",
 		es_sistema: false,
+		es_asignable: true,
+		orden: 7,
 		activo: true,
+		creado_en: dayOffset(-90),
+		actualizado_en: dayOffset(-10),
 	},
 	{
 		codigo: "USR-P",
 		nombre: "Usuario Público",
 		descripcion: "Consulta la información abierta del Observatorio.",
-		es_sistema: false,
+		es_sistema: true,
+		es_asignable: false,
+		orden: 8,
 		activo: true,
+		creado_en: dayOffset(-90),
+		actualizado_en: dayOffset(-10),
 	},
 	{
 		codigo: "SIS-O",
 		nombre: "Sistema (simulación)",
 		descripcion: "Rol automático usado por el modo demo para avanzar estados.",
 		es_sistema: true,
+		es_asignable: false,
+		orden: 9,
 		activo: true,
+		creado_en: dayOffset(-90),
+		actualizado_en: dayOffset(-10),
 	},
 ];
 
+function permiso(
+	recurso: string,
+	accion: string,
+	nombre: string,
+	descripcion: string,
+	modulo: string
+): Permiso {
+	return {
+		codigo: `${recurso}:${accion}`,
+		recurso,
+		accion,
+		nombre,
+		descripcion,
+		modulo,
+	};
+}
+
 const PERMISOS: Permiso[] = [
-	{
-		codigo: "solicitudes.crear",
-		nombre: "Crear solicitudes",
-		descripcion: "Registrar y enviar solicitudes.",
-		modulo: "M04",
-	},
-	{
-		codigo: "solicitudes.cancelar",
-		nombre: "Cancelar solicitudes",
-		descripcion: "Cancelar solicitudes no finales.",
-		modulo: "M04",
-	},
-	{
-		codigo: "solicitudes.validar",
-		nombre: "Validar solicitudes",
-		descripcion: "Validar fuentes técnica y semánticamente.",
-		modulo: "M05",
-	},
-	{
-		codigo: "conciliaciones.resolver",
-		nombre: "Resolver conciliaciones",
-		descripcion: "Arbitrar conflictos de pertinencia.",
-		modulo: "M05",
-	},
-	{
-		codigo: "fuentes.gestionar",
-		nombre: "Gestionar fuentes",
-		descripcion: "Crear y editar fuentes catalogadas.",
-		modulo: "M06",
-	},
-	{
-		codigo: "cosechas.consultar",
-		nombre: "Consultar cosechas",
-		descripcion: "Ver ejecuciones y programaciones.",
-		modulo: "M07",
-	},
-	{
-		codigo: "analisis.crear",
-		nombre: "Crear análisis",
-		descripcion: "Ejecutar análisis y crear dashboards.",
-		modulo: "M08",
-	},
-	{
-		codigo: "informes.publicar",
-		nombre: "Publicar informes",
-		descripcion: "Revisar y publicar informes.",
-		modulo: "M09",
-	},
-	{
-		codigo: "reportes.programar",
-		nombre: "Programar reportes",
-		descripcion: "Gestionar recurrencia de reportes.",
-		modulo: "M10",
-	},
-	{
-		codigo: "usuarios.gestionar",
-		nombre: "Gestionar usuarios",
-		descripcion: "Crear usuarios y asignar roles.",
-		modulo: "M14",
-	},
-	{
-		codigo: "catalogos.gestionar",
-		nombre: "Gestionar catálogos",
-		descripcion: "Mantener datos maestros.",
-		modulo: "M17",
-	},
-	{
-		codigo: "auditoria.consultar",
-		nombre: "Consultar auditoría",
-		descripcion: "Ver el log y el historial de entidades.",
-		modulo: "M13",
-	},
-	{
-		codigo: "prospectiva.crear",
-		nombre: "Crear prospectiva",
-		descripcion: "Producir prospectiva y productos ESP-T.",
-		modulo: "M15",
-	},
-	{
-		codigo: "suscripciones.gestionar",
-		nombre: "Gestionar suscripciones",
-		descripcion: "Administrar suscripciones propias.",
-		modulo: "M12",
-	},
+	permiso(
+		"solicitudes",
+		"crear",
+		"Crear y gestionar solicitudes",
+		"Registrar, consultar y enviar solicitudes de información.",
+		"M04"
+	),
+	permiso(
+		"solicitudes",
+		"cancelar",
+		"Cancelar solicitudes",
+		"Cancelar solicitudes en estado no final.",
+		"M04"
+	),
+	permiso(
+		"solicitudes",
+		"validar",
+		"Validar solicitudes",
+		"Validar fuentes técnica y semánticamente.",
+		"M05"
+	),
+	permiso(
+		"conciliaciones",
+		"resolver",
+		"Resolver conciliaciones",
+		"Arbitrar conflictos de pertinencia entre INV-E y GES-I.",
+		"M05"
+	),
+	permiso(
+		"solicitudes_rol",
+		"resolver",
+		"Resolver solicitudes de rol",
+		"Aprobar o rechazar acreditaciones de Investigador Externo.",
+		"M03"
+	),
+	permiso(
+		"recurrencias",
+		"consultar",
+		"Consultar recurrencias",
+		"Ver solicitudes recurrentes y reportes programados.",
+		"M10"
+	),
+	permiso(
+		"reportes",
+		"programar",
+		"Programar reportes",
+		"Configurar, pausar o reanudar recurrencia de reportes.",
+		"M10"
+	),
+	permiso(
+		"fuentes",
+		"gestionar",
+		"Gestionar fuentes",
+		"Crear, editar y mantener fuentes catalogadas.",
+		"M06"
+	),
+	permiso(
+		"cosechas",
+		"consultar",
+		"Consultar cosechas",
+		"Ver ejecuciones y programaciones de cosecha.",
+		"M07"
+	),
+	permiso(
+		"metadatos",
+		"consultar",
+		"Consultar metadatos",
+		"Explorar metadatos normalizados del Observatorio.",
+		"M08"
+	),
+	permiso(
+		"calidad",
+		"consultar",
+		"Consultar calidad del dato",
+		"Supervisar indicadores y cobertura de calidad de metadatos.",
+		"M08"
+	),
+	permiso(
+		"analisis",
+		"crear",
+		"Crear análisis",
+		"Ejecutar análisis y preparar insumos de informes.",
+		"M08"
+	),
+	permiso(
+		"dashboards",
+		"consultar",
+		"Consultar dashboards",
+		"Acceder a tableros analíticos del Observatorio.",
+		"M08"
+	),
+	permiso(
+		"alertas",
+		"consultar",
+		"Consultar alertas",
+		"Revisar alertas de anomalías y calidad.",
+		"M08"
+	),
+	permiso(
+		"informes",
+		"consultar",
+		"Consultar informes",
+		"Acceder a la gestión y consulta de informes.",
+		"M09"
+	),
+	permiso(
+		"informes",
+		"publicar",
+		"Publicar informes",
+		"Revisar, aprobar y publicar informes editoriales.",
+		"M09"
+	),
+	permiso(
+		"boletines",
+		"gestionar",
+		"Gestionar boletines",
+		"Crear, editar y publicar boletines científicos.",
+		"M09"
+	),
+	permiso(
+		"prospectiva",
+		"consultar",
+		"Consultar prospectiva",
+		"Ver estudios de prospectiva enviados o recibidos.",
+		"M15"
+	),
+	permiso(
+		"prospectiva",
+		"crear",
+		"Crear prospectiva",
+		"Redactar y enviar prospectiva a Dirección.",
+		"M15"
+	),
+	permiso(
+		"grupos_expertos",
+		"gestionar",
+		"Gestionar grupos de expertos",
+		"Administrar grupos temáticos de expertos.",
+		"M15"
+	),
+	permiso(
+		"webinars",
+		"gestionar",
+		"Gestionar webinars",
+		"Organizar y publicar sesiones de webinars.",
+		"M15"
+	),
+	permiso(
+		"tendencias",
+		"consultar",
+		"Consultar tendencias",
+		"Explorar tendencias emergentes sobre metadatos.",
+		"M15"
+	),
+	permiso(
+		"ranking",
+		"consultar",
+		"Consultar ranking",
+		"Ver ranking agregado de tecnologías para Dirección.",
+		"M08"
+	),
+	permiso(
+		"auditoria",
+		"consultar",
+		"Consultar auditoría",
+		"Ver el log de auditoría y el historial de entidades.",
+		"M13"
+	),
+	permiso(
+		"administracion",
+		"acceder",
+		"Acceder a administración",
+		"Ingresar al espacio de administración de la plataforma.",
+		"M14"
+	),
+	permiso(
+		"roles",
+		"gestionar",
+		"Gestionar roles",
+		"Crear, editar, activar/desactivar roles y asignar usuarios.",
+		"M02"
+	),
+	permiso(
+		"permisos",
+		"consultar",
+		"Consultar permisos",
+		"Consultar el catálogo y la matriz de permisos atómicos.",
+		"M02"
+	),
+	permiso(
+		"usuarios",
+		"gestionar",
+		"Gestionar usuarios",
+		"Crear usuarios y administrar sus asignaciones de rol.",
+		"M14"
+	),
+	permiso(
+		"catalogos",
+		"gestionar",
+		"Gestionar catálogos",
+		"Mantener datos maestros y catálogos del sistema.",
+		"M17"
+	),
+	permiso(
+		"suscripciones",
+		"gestionar",
+		"Gestionar suscripciones",
+		"Administrar suscripciones propias.",
+		"M12"
+	),
 ];
 
 const ROLE_PERMISSIONS: Record<RolCodigo, string[]> = {
-	"ADM-S": PERMISOS.map((permiso) => permiso.codigo),
+	"ADM-S": PERMISOS.map((item) => item.codigo),
 	"DIR-E": [
-		"conciliaciones.resolver",
-		"auditoria.consultar",
-		"cosechas.consultar",
-		"reportes.programar",
+		"conciliaciones:resolver",
+		"solicitudes_rol:resolver",
+		"metadatos:consultar",
+		"informes:consultar",
+		"prospectiva:consultar",
+		"ranking:consultar",
+		"auditoria:consultar",
 	],
-	"ANA-S": ["analisis.crear", "reportes.programar", "cosechas.consultar"],
-	"GES-I": ["solicitudes.validar", "fuentes.gestionar", "cosechas.consultar"],
-	"ESP-T": ["prospectiva.crear", "analisis.crear"],
-	"COM-C": ["informes.publicar"],
+	"ANA-S": [
+		"recurrencias:consultar",
+		"reportes:programar",
+		"metadatos:consultar",
+		"calidad:consultar",
+		"analisis:crear",
+		"dashboards:consultar",
+		"alertas:consultar",
+		"informes:consultar",
+	],
+	"GES-I": [
+		"solicitudes:validar",
+		"recurrencias:consultar",
+		"fuentes:gestionar",
+		"cosechas:consultar",
+		"metadatos:consultar",
+		"calidad:consultar",
+		"alertas:consultar",
+	],
+	"ESP-T": [
+		"metadatos:consultar",
+		"dashboards:consultar",
+		"prospectiva:consultar",
+		"prospectiva:crear",
+		"grupos_expertos:gestionar",
+		"webinars:gestionar",
+		"tendencias:consultar",
+	],
+	"COM-C": ["informes:consultar", "informes:publicar", "boletines:gestionar"],
 	"INV-E": [
-		"solicitudes.crear",
-		"solicitudes.cancelar",
-		"reportes.programar",
-		"suscripciones.gestionar",
+		"solicitudes:crear",
+		"solicitudes:cancelar",
+		"recurrencias:consultar",
+		"reportes:programar",
+		"informes:consultar",
+		"suscripciones:gestionar",
 	],
-	"USR-P": ["suscripciones.gestionar"],
+	"USR-P": ["suscripciones:gestionar"],
 	"SIS-O": [],
 };
 
@@ -869,8 +1079,60 @@ const LOGS_AUDITORIA: LogAuditoria[] = [
 
 function rolPermisos(): RolPermiso[] {
 	return ROLES.flatMap((rol) =>
-		ROLE_PERMISSIONS[rol.codigo].map((permiso) => ({ rol: rol.codigo, permiso }))
+		(ROLE_PERMISSIONS[rol.codigo as RolCodigo] ?? []).map((permiso) => ({
+			rol: rol.codigo,
+			permiso,
+		}))
 	);
+}
+
+function seedUsuarioRoles(): UsuarioRol[] {
+	const assignments: UsuarioRol[] = [];
+	let seq = 1;
+
+	for (const item of USUARIOS) {
+		for (const rolCodigo of item.roles) {
+			if (rolCodigo === "USR-P" || rolCodigo === "SIS-O") {
+				continue;
+			}
+			assignments.push({
+				usuario_rol_id: formatMockId("UROL", seq++),
+				usuario_id: item.usuario_id,
+				rol_codigo: rolCodigo,
+				activo: true,
+				fecha_asignacion: dayOffset(-25 + seq),
+				fecha_vencimiento: null,
+				fecha_revocacion: null,
+				motivo_asignacion: "Asignación inicial de semilla del Observatorio.",
+				motivo_revocacion: null,
+				asignado_por_id: 1,
+				revocado_por_id: null,
+				es_suplencia: false,
+				rol_suplido_codigo: null,
+				origen: "seed",
+			});
+		}
+	}
+
+	// Historical revoked assignment to demonstrate RN-03 (history is never deleted)
+	assignments.push({
+		usuario_rol_id: formatMockId("UROL", seq++),
+		usuario_id: 3,
+		rol_codigo: "GES-I",
+		activo: false,
+		fecha_asignacion: dayOffset(-60),
+		fecha_vencimiento: dayOffset(-30),
+		fecha_revocacion: dayOffset(-30),
+		motivo_asignacion: "Suplencia temporal de validación técnica.",
+		motivo_revocacion: "Finalización del periodo de suplencia.",
+		asignado_por_id: 1,
+		revocado_por_id: 1,
+		es_suplencia: true,
+		rol_suplido_codigo: "GES-I",
+		origen: "seed",
+	});
+
+	return assignments;
 }
 
 export function createSeedDatabase(): MockDatabase {
@@ -881,6 +1143,7 @@ export function createSeedDatabase(): MockDatabase {
 		roles: ROLES.map((rol) => ({ ...rol })),
 		permisos: PERMISOS.map((permiso) => ({ ...permiso })),
 		rol_permisos: rolPermisos(),
+		usuario_roles: seedUsuarioRoles(),
 		usuarios: USUARIOS.map((item) => ({ ...item, roles: [...item.roles] })),
 		perfiles_usuario: PERFILES_USUARIO.map((item) => ({ ...item })),
 		catalogos: cloneCatalogos(CATALOGOS),

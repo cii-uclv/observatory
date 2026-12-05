@@ -3,6 +3,7 @@ import type { WorkspaceRole } from "../types";
 interface RouteRule {
 	prefix: string;
 	roles: WorkspaceRole[];
+	requiredPermissions?: string[];
 	exact?: boolean;
 }
 
@@ -29,26 +30,112 @@ const ROUTE_RULES: RouteRule[] = [
 	{ prefix: "/panel", roles: ALL, exact: true },
 	{ prefix: "/panel/notificaciones", roles: ALL },
 	{ prefix: "/panel/mi-cuenta", roles: ALL },
-	{ prefix: "/panel/solicitudes-rol", roles: ["DIR-E", "ADM-S", "SIS-O"] },
-	{ prefix: "/panel/solicitudes", roles: ["INV-E", "ADM-S", "SIS-O"] },
-	{ prefix: "/panel/validacion", roles: ["GES-I", "ADM-S", "SIS-O"] },
-	{ prefix: "/panel/conciliaciones", roles: ["DIR-E", "ADM-S", "SIS-O"] },
-	{ prefix: "/panel/fuentes", roles: ["GES-I", "ADM-S", "INV-E", "SIS-O"] },
-	{ prefix: "/panel/cosechas", roles: ["GES-I", "ADM-S", "SIS-O"] },
-	{ prefix: "/panel/metadatos/calidad", roles: ["GES-I", "ANA-S", "ADM-S", "SIS-O"] },
-	{ prefix: "/panel/metadatos", roles: ["GES-I", "ANA-S", "DIR-E", "ESP-T", "ADM-S", "SIS-O"] },
-	{ prefix: "/panel/analisis", roles: ["ANA-S", "ADM-S", "SIS-O"] },
-	{ prefix: "/panel/dashboards", roles: ["ANA-S", "ESP-T", "ADM-S", "SIS-O"] },
-	{ prefix: "/panel/alertas", roles: ["GES-I", "ANA-S", "ADM-S", "SIS-O"] },
-	{ prefix: "/panel/informes", roles: ["INV-E", "ANA-S", "COM-C", "DIR-E", "ADM-S", "SIS-O"] },
-	{ prefix: "/panel/boletines", roles: ["COM-C", "ADM-S", "SIS-O"] },
-	{ prefix: "/panel/recurrencias", roles: ["INV-E", "GES-I", "ANA-S", "ADM-S", "SIS-O"] },
-	{ prefix: "/panel/prospectiva", roles: ["DIR-E", "ESP-T", "ADM-S", "SIS-O"] },
-	{ prefix: "/panel/grupos-expertos", roles: ["ESP-T", "ADM-S", "SIS-O"] },
-	{ prefix: "/panel/webinars", roles: ["ESP-T", "ADM-S", "SIS-O"] },
-	{ prefix: "/panel/tendencias", roles: ["ESP-T", "DIR-E", "ADM-S", "SIS-O"] },
-	{ prefix: "/panel/auditoria", roles: ["DIR-E", "ADM-S", "SIS-O"] },
-	{ prefix: "/panel/administracion", roles: ["ADM-S", "SIS-O"] },
+	{
+		prefix: "/panel/solicitudes-rol",
+		roles: ["DIR-E", "ADM-S", "SIS-O"],
+		requiredPermissions: ["solicitudes_rol:resolver"],
+	},
+	{
+		prefix: "/panel/solicitudes",
+		roles: ["INV-E", "ADM-S", "SIS-O"],
+		requiredPermissions: ["solicitudes:crear"],
+	},
+	{
+		prefix: "/panel/validacion",
+		roles: ["GES-I", "ADM-S", "SIS-O"],
+		requiredPermissions: ["solicitudes:validar"],
+	},
+	{
+		prefix: "/panel/conciliaciones",
+		roles: ["DIR-E", "ADM-S", "SIS-O"],
+		requiredPermissions: ["conciliaciones:resolver"],
+	},
+	{
+		prefix: "/panel/fuentes",
+		roles: ["GES-I", "ADM-S", "INV-E", "SIS-O"],
+		requiredPermissions: ["fuentes:gestionar", "solicitudes:crear"],
+	},
+	{
+		prefix: "/panel/cosechas",
+		roles: ["GES-I", "ADM-S", "SIS-O"],
+		requiredPermissions: ["cosechas:consultar"],
+	},
+	{
+		prefix: "/panel/metadatos/calidad",
+		roles: ["GES-I", "ANA-S", "ADM-S", "SIS-O"],
+		requiredPermissions: ["calidad:consultar"],
+	},
+	{
+		prefix: "/panel/metadatos",
+		roles: ["GES-I", "ANA-S", "DIR-E", "ESP-T", "ADM-S", "SIS-O"],
+		requiredPermissions: ["metadatos:consultar"],
+	},
+	{
+		prefix: "/panel/analisis",
+		roles: ["ANA-S", "ADM-S", "SIS-O"],
+		requiredPermissions: ["analisis:crear"],
+	},
+	{
+		prefix: "/panel/dashboards",
+		roles: ["ANA-S", "ESP-T", "ADM-S", "SIS-O"],
+		requiredPermissions: ["dashboards:consultar"],
+	},
+	{
+		prefix: "/panel/alertas",
+		roles: ["GES-I", "ANA-S", "ADM-S", "SIS-O"],
+		requiredPermissions: ["alertas:consultar"],
+	},
+	{
+		prefix: "/panel/informes",
+		roles: ["INV-E", "ANA-S", "COM-C", "DIR-E", "ADM-S", "SIS-O"],
+		requiredPermissions: ["informes:consultar", "informes:publicar"],
+	},
+	{
+		prefix: "/panel/boletines",
+		roles: ["COM-C", "ADM-S", "SIS-O"],
+		requiredPermissions: ["boletines:gestionar"],
+	},
+	{
+		prefix: "/panel/recurrencias",
+		roles: ["INV-E", "GES-I", "ANA-S", "ADM-S", "SIS-O"],
+		requiredPermissions: ["recurrencias:consultar"],
+	},
+	{
+		prefix: "/panel/prospectiva",
+		roles: ["DIR-E", "ESP-T", "ADM-S", "SIS-O"],
+		requiredPermissions: ["prospectiva:consultar", "prospectiva:crear"],
+	},
+	{
+		prefix: "/panel/grupos-expertos",
+		roles: ["ESP-T", "ADM-S", "SIS-O"],
+		requiredPermissions: ["grupos_expertos:gestionar"],
+	},
+	{
+		prefix: "/panel/webinars",
+		roles: ["ESP-T", "ADM-S", "SIS-O"],
+		requiredPermissions: ["webinars:gestionar"],
+	},
+	{
+		prefix: "/panel/tendencias",
+		roles: ["ESP-T", "DIR-E", "ADM-S", "SIS-O"],
+		requiredPermissions: ["tendencias:consultar", "ranking:consultar"],
+	},
+	{
+		prefix: "/panel/auditoria",
+		roles: ["DIR-E", "ADM-S", "SIS-O"],
+		requiredPermissions: ["auditoria:consultar"],
+	},
+	{
+		prefix: "/panel/administracion",
+		roles: ["ADM-S", "SIS-O"],
+		requiredPermissions: [
+			"administracion:acceder",
+			"roles:gestionar",
+			"permisos:consultar",
+			"usuarios:gestionar",
+			"catalogos:gestionar",
+		],
+	},
 ];
 
 export function normalizePathname(pathname: string): string {
@@ -59,7 +146,7 @@ export function normalizePathname(pathname: string): string {
 	return base;
 }
 
-export function getRequiredRoles(pathname: string): WorkspaceRole[] | null {
+function matchRouteRule(pathname: string): RouteRule | null {
 	const path = normalizePathname(pathname);
 
 	let match: RouteRule | null = null;
@@ -74,14 +161,31 @@ export function getRequiredRoles(pathname: string): WorkspaceRole[] | null {
 		}
 	}
 
-	return match ? match.roles : null;
+	return match;
+}
+
+export function getRequiredRoles(pathname: string): WorkspaceRole[] | null {
+	return matchRouteRule(pathname)?.roles ?? null;
 }
 
 /**
  * Unknown `/panel/**` routes are allowed so the "section under construction"
- * placeholder can render. Known routes enforce their role list.
+ * placeholder can render. Known routes enforce their role list and, when
+ * `grantedPermissions` is supplied, the dynamic permission matrix of the role.
  */
-export function isRouteAllowed(pathname: string, role: WorkspaceRole): boolean {
-	const roles = getRequiredRoles(pathname);
-	return roles ? roles.includes(role) : true;
+export function isRouteAllowed(
+	pathname: string,
+	role: WorkspaceRole,
+	grantedPermissions?: ReadonlySet<string>
+): boolean {
+	const rule = matchRouteRule(pathname);
+	if (!rule) {
+		return true;
+	}
+
+	if (!grantedPermissions || role === "SIS-O" || !rule.requiredPermissions) {
+		return rule.roles.includes(role);
+	}
+
+	return rule.requiredPermissions.some((permission) => grantedPermissions.has(permission));
 }

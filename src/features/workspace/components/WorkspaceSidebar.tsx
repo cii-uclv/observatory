@@ -10,6 +10,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 import { getNavigationForRole } from "../const/navigation";
+import { getPermissionsForRole, useEffectivePermissions } from "../hooks/useEffectivePermissions";
 import { useEffectiveRole } from "../hooks/useEffectiveRole";
 import { isRouteAllowed } from "../lib/route-access";
 import type { WorkspaceNavItem, WorkspaceRole } from "../types";
@@ -52,11 +53,12 @@ export function WorkspaceSidebar({ open, onClose }: WorkspaceSidebarProps) {
 	const search = searchParams.toString();
 	const router = useRouter();
 	const { effectiveRole, isDemo, isReadOnly, setEffectiveRole } = useEffectiveRole();
+	const { permissionSet } = useEffectivePermissions();
 
-	const groups = getNavigationForRole(effectiveRole);
+	const groups = getNavigationForRole(effectiveRole, permissionSet);
 
 	function handleRoleChange(next: WorkspaceRole) {
-		const allowed = isRouteAllowed(pathname, next);
+		const allowed = isRouteAllowed(pathname, next, getPermissionsForRole(next));
 		setEffectiveRole(next);
 		onClose();
 		if (!allowed) {

@@ -149,4 +149,5 @@ export type {
 	Solicitud,
 	TipoEventoNotificacion,
 	UsuarioDemo,
+	UsuarioRol,
 } from "./types";

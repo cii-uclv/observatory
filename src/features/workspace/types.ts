@@ -58,6 +58,7 @@ export interface WorkspaceNavItem {
 	href: string;
 	icon: WorkspaceNavIcon;
 	roles: WorkspaceRole[];
+	requiredPermission?: string;
 }
 
 export interface WorkspaceNavGroup {
