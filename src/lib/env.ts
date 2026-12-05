@@ -92,6 +92,17 @@ const envSchema = z.object({
 		.optional()
 		.transform((val) => val === "true" || val === "1"),
 
+	/**
+	 * Enables the INV-E request simulation UI.
+	 *
+	 * Defaults to `true` so the demo flow stays visible unless explicitly
+	 * disabled with `NEXT_PUBLIC_INV_E_REQUESTS_DEMO=false`.
+	 */
+	NEXT_PUBLIC_INV_E_REQUESTS_DEMO: z
+		.string()
+		.optional()
+		.transform((val) => val !== "false"),
+
 	// ========================================================================
 	// Private Environment Variables (server-only)
 	// ========================================================================
@@ -155,19 +166,80 @@ const envSchema = z.object({
 export type Env = z.infer<typeof envSchema>;
 
 /**
- * Validated environment variables
+ * Environment source: either the full server `process.env` or the static
+ * public snapshot used in the browser. Values are raw strings.
+ */
+export type EnvSource = Record<string, string | undefined>;
+
+/**
+ * Public keys that must reach the browser.
  *
- * This object contains all validated environment variables.
- * Access this instead of process.env directly.
+ * Keep in sync with the `NEXT_PUBLIC_*` fields of `envSchema`. A runtime check
+ * below fails fast if this list and the schema drift apart.
+ */
+export const PUBLIC_ENV_KEYS = [
+	"NEXT_PUBLIC_API_URL",
+	"NEXT_PUBLIC_APP_NAME",
+	"NEXT_PUBLIC_APP_VERSION",
+	"NEXT_PUBLIC_ENV",
+	"NEXT_PUBLIC_DEBUG",
+	"NEXT_PUBLIC_DATA_SOURCE",
+	"NEXT_PUBLIC_DEMO_MODE",
+	"NEXT_PUBLIC_INV_E_REQUESTS_DEMO",
+] as const;
+
+export type PublicEnvKey = (typeof PUBLIC_ENV_KEYS)[number];
+
+export type PublicEnvSource = Record<PublicEnvKey, string | undefined>;
+
+/**
+ * Reads the public environment through STATIC property accesses.
+ *
+ * IMPORTANT: do not replace this with `process.env`. Next.js/Turbopack only
+ * inline literal `process.env.NEXT_PUBLIC_*` expressions. Handing the whole
+ * object to the parser makes the browser read the empty `process` polyfill,
+ * silently falling back to defaults (disabling demo mode and, in the future,
+ * pinning `DATA_SOURCE` to `mock` even when `http` is configured).
+ */
+export function readPublicEnvSource(): PublicEnvSource {
+	return {
+		NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+		NEXT_PUBLIC_APP_NAME: process.env.NEXT_PUBLIC_APP_NAME,
+		NEXT_PUBLIC_APP_VERSION: process.env.NEXT_PUBLIC_APP_VERSION,
+		NEXT_PUBLIC_ENV: process.env.NEXT_PUBLIC_ENV,
+		NEXT_PUBLIC_DEBUG: process.env.NEXT_PUBLIC_DEBUG,
+		NEXT_PUBLIC_DATA_SOURCE: process.env.NEXT_PUBLIC_DATA_SOURCE,
+		NEXT_PUBLIC_DEMO_MODE: process.env.NEXT_PUBLIC_DEMO_MODE,
+		NEXT_PUBLIC_INV_E_REQUESTS_DEMO: process.env.NEXT_PUBLIC_INV_E_REQUESTS_DEMO,
+	};
+}
+
+/**
+ * Returns the raw environment source for the current runtime: the full
+ * `process.env` on the server, the static public snapshot in the browser.
+ */
+export function readEnvSource(): EnvSource {
+	if (typeof window === "undefined") {
+		return process.env;
+	}
+
+	return readPublicEnvSource();
+}
+
+/**
+ * Validated environment resolver.
+ *
+ * Pure and injectable so tests can exercise both server and browser shapes
+ * without relying on the real process environment.
  *
  * @throws {Error} If validation fails, throws a clear error message
  */
-function getEnv(): Env {
+export function resolveEnv(source: EnvSource): Env {
 	// In development, show helpful error messages
-	const isDev = process.env.NODE_ENV === "development";
+	const isDev = source.NODE_ENV === "development";
 
 	try {
-		return envSchema.parse(process.env);
+		return envSchema.parse(source);
 	} catch (error) {
 		if (error instanceof z.ZodError) {
 			const missingVars = (
@@ -223,6 +295,30 @@ function getEnv(): Env {
 }
 
 /**
+ * Ensures the static browser snapshot covers exactly the public schema keys.
+ * Catches the "added a NEXT_PUBLIC_* but forgot the snapshot" regression.
+ */
+function assertPublicEnvSnapshotInSync(): void {
+	const schemaPublicKeys = Object.keys(envSchema.shape)
+		.filter((key) => key.startsWith("NEXT_PUBLIC_"))
+		.sort();
+	const snapshotKeys = Object.keys(readPublicEnvSource()).sort();
+
+	const missing = schemaPublicKeys.filter((key) => !snapshotKeys.includes(key));
+	const extra = snapshotKeys.filter((key) => !schemaPublicKeys.includes(key));
+
+	if (missing.length > 0 || extra.length > 0) {
+		throw new Error(
+			"[env] Public environment snapshot is out of sync with envSchema. " +
+				`Missing: ${missing.join(", ") || "none"}. Extra: ${extra.join(", ") || "none"}. ` +
+				"Update readPublicEnvSource() and PUBLIC_ENV_KEYS."
+		);
+	}
+}
+
+assertPublicEnvSnapshotInSync();
+
+/**
  * Validated environment variables
  *
  * This is the single source of truth for environment variables.
@@ -239,19 +335,52 @@ function getEnv(): Env {
  * const dbUrl = env.DATABASE_URL; // Only works in Server Components/API routes
  * ```
  */
-export const env = getEnv();
+export const env = resolveEnv(readEnvSource());
+
+export interface EnvFlags {
+	isDevelopment: boolean;
+	isStaging: boolean;
+	isProduction: boolean;
+	isDebug: boolean;
+	dataSource: Env["NEXT_PUBLIC_DATA_SOURCE"];
+	isMockDataSource: boolean;
+	demoMode: boolean;
+	isDemoMode: boolean;
+}
+
+/**
+ * Pure flag derivation, injectable in tests.
+ */
+export function resolveEnvFlags(resolved: Env): EnvFlags {
+	const dataSource = resolved.NEXT_PUBLIC_DATA_SOURCE;
+	const isMockDataSource = dataSource === "mock";
+	const demoMode = resolved.NEXT_PUBLIC_DEMO_MODE === true;
+
+	return {
+		isDevelopment: resolved.NEXT_PUBLIC_ENV === "development",
+		isStaging: resolved.NEXT_PUBLIC_ENV === "staging",
+		isProduction: resolved.NEXT_PUBLIC_ENV === "production",
+		isDebug: resolved.NEXT_PUBLIC_DEBUG === true,
+		dataSource,
+		isMockDataSource,
+		demoMode,
+		isDemoMode: demoMode && isMockDataSource,
+	};
+}
+
+const flags = resolveEnvFlags(env);
 
 /**
  * Helper to check if we're in a specific environment
  */
-export const isDevelopment = env.NEXT_PUBLIC_ENV === "development";
-export const isStaging = env.NEXT_PUBLIC_ENV === "staging";
-export const isProduction = env.NEXT_PUBLIC_ENV === "production";
+export const isDevelopment = flags.isDevelopment;
+export const isStaging = flags.isStaging;
+export const isProduction = flags.isProduction;
 
 /**
  * Helper to check if debug mode is enabled
  */
-export const isDebug = env.NEXT_PUBLIC_DEBUG === true;
+export const isDebug = flags.isDebug;
 
 /**
  * Data source used by domain repositories.
@@ -261,56 +390,32 @@ export const isDebug = env.NEXT_PUBLIC_DEBUG === true;
  *
  * Only `src/lib/env.ts` reads the underlying environment value.
  */
-export const DATA_SOURCE = env.NEXT_PUBLIC_DATA_SOURCE;
+export const DATA_SOURCE = flags.dataSource;
 
 /**
  * Whether domain repositories use the mock data source.
  */
-export const isMockDataSource = DATA_SOURCE === "mock";
+export const isMockDataSource = flags.isMockDataSource;
 
 /**
  * Demo flag as declared in the environment (without combining it with the
  * data source). Prefer `isDemoMode` in application code.
  */
-export const DEMO_MODE = env.NEXT_PUBLIC_DEMO_MODE === true;
+export const DEMO_MODE = flags.demoMode;
 
 /**
  * Effective demo mode: requires both the flag and the mock data source.
  * Controls the test role selector and the IndexedDB snapshot.
  */
-export const isDemoMode = DEMO_MODE && isMockDataSource;
+export const isDemoMode = flags.isDemoMode;
 
 /**
- * Validate environment variables on module load
- * This ensures we catch missing/invalid variables early
+ * Enables the INV-E request simulation UI.
  */
-if (typeof window === "undefined") {
-	// Server-side: Validate all variables
-	getEnv();
-} else {
-	// Client-side: Only validate public variables
-	// This prevents exposing private variables to the browser
-	const publicEnvSchema = envSchema.pick({
-		NEXT_PUBLIC_API_URL: true,
-		NEXT_PUBLIC_APP_NAME: true,
-		NEXT_PUBLIC_APP_VERSION: true,
-		NEXT_PUBLIC_ENV: true,
-		NEXT_PUBLIC_DEBUG: true,
-		NEXT_PUBLIC_DATA_SOURCE: true,
-		NEXT_PUBLIC_DEMO_MODE: true,
-	});
+export const INV_E_REQUESTS_DEMO = env.NEXT_PUBLIC_INV_E_REQUESTS_DEMO;
 
-	try {
-		publicEnvSchema.parse(process.env);
-	} catch (error) {
-		if (error instanceof z.ZodError) {
-			console.error(
-				"\n❌ Invalid public environment variables in browser:\n",
-				(error.issues as Array<{ path: (string | number)[]; message: string }>)
-					.map((err) => `  - ${err.path.join(".")}: ${err.message}`)
-					.join("\n"),
-				"\n"
-			);
-		}
-	}
-}
+/**
+ * Module-level resolution above already validates the environment for the
+ * current runtime (full server env or the static browser snapshot), so no
+ * second validation pass is needed.
+ */
