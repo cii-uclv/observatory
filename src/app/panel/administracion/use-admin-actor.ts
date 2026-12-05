@@ -14,6 +14,7 @@ export function useAdminActor(): {
 	actor: RolesAdminActor | null;
 	isReadOnly: boolean;
 	canManageRoles: boolean;
+	canManageCatalogs: boolean;
 } {
 	const { session } = useSession();
 	const { effectiveRole, isReadOnly, canPerform } = useEffectivePermissions();
@@ -35,5 +36,6 @@ export function useAdminActor(): {
 		actor,
 		isReadOnly,
 		canManageRoles: canPerform("roles:gestionar"),
+		canManageCatalogs: canPerform("catalogos:gestionar"),
 	};
 }

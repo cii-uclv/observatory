@@ -255,6 +255,7 @@ export interface Catalogos {
 	tipos_objetivo_suscripcion: CatalogoItem[];
 	canales_notificacion: CatalogoItem[];
 	frecuencias_suscripcion: CatalogoItem[];
+	palabras_clave: CatalogoItem[];
 }
 
 export interface MockDatabase {

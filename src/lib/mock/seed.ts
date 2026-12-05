@@ -26,7 +26,7 @@ import type {
 	UsuarioRol,
 } from "./types";
 
-export const SEED_VERSION = "1.2.0";
+export const SEED_VERSION = "1.3.0";
 
 const SEED_BASE_DATE = "2026-01-15T09:00:00.000Z";
 
@@ -789,6 +789,24 @@ const FRECUENCIAS_SUSCRIPCION: CatalogoItem[] = [
 	{ codigo: "mensual", nombre: "Mensual", orden: 4, activo: true, metadata: { dias: 30 } },
 ];
 
+const PALABRAS_CLAVE: CatalogoItem[] = [
+	"inteligencia artificial",
+	"biotecnología",
+	"energías renovables",
+	"ciberseguridad",
+	"cambio climático",
+	"transformación digital",
+	"salud pública",
+	"agrotecnología",
+	"nanotecnología",
+	"semiconductores",
+].map((nombre, index) => ({
+	codigo: nombre.toLowerCase().replace(/\s+/g, "-"),
+	nombre,
+	orden: index + 1,
+	activo: true,
+}));
+
 const CATALOGOS: Catalogos = {
 	tipos_fuente: TIPOS_FUENTE,
 	ejes_tematicos: EJES_TEMATICOS,
@@ -803,6 +821,7 @@ const CATALOGOS: Catalogos = {
 	tipos_objetivo_suscripcion: TIPOS_OBJETIVO_SUSCRIPCION,
 	canales_notificacion: CANALES_NOTIFICACION,
 	frecuencias_suscripcion: FRECUENCIAS_SUSCRIPCION,
+	palabras_clave: PALABRAS_CLAVE,
 };
 
 const SOLICITUDES: Solicitud[] = [
