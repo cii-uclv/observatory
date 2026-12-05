@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { Bell, Shield, UserRound } from "lucide-react";
+import { Bell, FlaskConical, Shield, UserRound } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -22,6 +22,11 @@ const ACCOUNT_TABS = [
 		href: "/panel/mi-cuenta/preferencias",
 		label: "Preferencias de notificación",
 		icon: Bell,
+	},
+	{
+		href: "/panel/mi-cuenta/solicitud-inv-e",
+		label: "Solicitud INV-E",
+		icon: FlaskConical,
 	},
 ] as const;
 

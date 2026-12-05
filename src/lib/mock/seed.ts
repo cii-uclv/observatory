@@ -12,6 +12,8 @@ import type {
 	DiaSemanaCodigo,
 	Fuente,
 	HistorialSolicitud,
+	HistorialSolicitudRol,
+	InfoInvestigadorExterno,
 	LogAuditoria,
 	MockDatabase,
 	Notificacion,
@@ -22,11 +24,12 @@ import type {
 	RolCodigo,
 	RolPermiso,
 	Solicitud,
+	SolicitudRol,
 	UsuarioDemo,
 	UsuarioRol,
 } from "./types";
 
-export const SEED_VERSION = "1.3.0";
+export const SEED_VERSION = "1.4.0";
 
 const SEED_BASE_DATE = "2026-01-15T09:00:00.000Z";
 
@@ -687,6 +690,9 @@ const TIPOS_EVENTO: CatalogoItem[] = [
 	"NUEVA_FUENTE_DISPONIBLE",
 	"RECORDATORIO_VERIFICACION",
 	"BIENVENIDA",
+	"SOLICITUD_ROL_REGISTRADA",
+	"SOLICITUD_ROL_APROBADA",
+	"SOLICITUD_ROL_RECHAZADA",
 ].map((codigo, index) => ({ codigo, nombre: codigo, orden: index + 1, activo: true }));
 
 const ESTADOS_PUBLICACION: CatalogoItem[] = [
@@ -995,6 +1001,98 @@ const HISTORIAL: HistorialSolicitud[] = [
 	},
 ];
 
+const SOLICITUDES_ROL: SolicitudRol[] = [
+	{
+		solicitud_rol_id: formatMockId("SR", 1),
+		usuario_id: 8,
+		nombre_usuario: "demo.publico",
+		correo_electronico: "demo.publico@observatorio.test",
+		nombres: "Paula",
+		apellidos: "Pública",
+		rol_solicitante: "USR-P",
+		institucion: "Centro de Investigaciones Sociales",
+		grado_academico: "Licenciatura",
+		area_interes: "Política científica",
+		motivacion:
+			"Colaborar con el Observatorio aportando fuentes sobre política científica y seguir sus informes.",
+		estado: "RECHAZADA",
+		fecha_solicitud: dayOffset(-18),
+		fecha_actualizacion: dayOffset(-15),
+		revisor_usuario_id: 2,
+		revisor_rol: "DIR-E",
+		revisor_nombre: "Diego Dirección",
+		fecha_revision: dayOffset(-15),
+		solicitud_aprobada_por: null,
+		fecha_aprobacion: null,
+		observaciones:
+			"La documentación adjunta no permite verificar el vínculo institucional. Puede volver a solicitar con la documentación completa.",
+		origen: "seed",
+	},
+	{
+		solicitud_rol_id: formatMockId("SR", 2),
+		usuario_id: 8,
+		nombre_usuario: "demo.publico",
+		correo_electronico: "demo.publico@observatorio.test",
+		nombres: "Paula",
+		apellidos: "Pública",
+		rol_solicitante: "USR-P",
+		institucion: "Universidad de La Habana",
+		grado_academico: "Máster",
+		area_interes: "Energía",
+		motivacion:
+			"Investigo transición energética y quiero proponer fuentes académicas para el Observatorio.",
+		estado: "PENDIENTE",
+		fecha_solicitud: dayOffset(-2),
+		fecha_actualizacion: dayOffset(-2),
+		revisor_usuario_id: null,
+		revisor_rol: null,
+		revisor_nombre: null,
+		fecha_revision: null,
+		solicitud_aprobada_por: null,
+		fecha_aprobacion: null,
+		observaciones: null,
+		origen: "seed",
+	},
+];
+
+const HISTORIAL_SOLICITUD_ROL: HistorialSolicitudRol[] = [
+	{
+		historial_solicitud_rol_id: formatMockId("HSR", 1),
+		solicitud_rol_id: formatMockId("SR", 1),
+		estado_anterior: null,
+		estado_nuevo: "PENDIENTE",
+		actor_rol: "USR-P",
+		actor_usuario_id: 8,
+		motivo: "Solicitud de acreditación INV-E registrada.",
+		fecha: dayOffset(-18),
+		origen: "seed",
+	},
+	{
+		historial_solicitud_rol_id: formatMockId("HSR", 2),
+		solicitud_rol_id: formatMockId("SR", 1),
+		estado_anterior: "PENDIENTE",
+		estado_nuevo: "RECHAZADA",
+		actor_rol: "DIR-E",
+		actor_usuario_id: 2,
+		motivo: "Documentación insuficiente para verificar el vínculo institucional.",
+		fecha: dayOffset(-15),
+		origen: "seed",
+	},
+	{
+		historial_solicitud_rol_id: formatMockId("HSR", 3),
+		solicitud_rol_id: formatMockId("SR", 2),
+		estado_anterior: null,
+		estado_nuevo: "PENDIENTE",
+		actor_rol: "USR-P",
+		actor_usuario_id: 8,
+		motivo: "Solicitud de acreditación INV-E registrada.",
+		fecha: dayOffset(-2),
+		origen: "seed",
+	},
+];
+
+const INFO_INVESTIGADOR_EXTERNO: InfoInvestigadorExterno[] = [];
+
 const NOTIFICACIONES: Notificacion[] = [
 	{
 		notificacion_id: formatMockId("NOT", 1),
@@ -1049,6 +1147,20 @@ const NOTIFICACIONES: Notificacion[] = [
 		accion_url: "/panel/informes",
 		leida: false,
 		fecha_creacion: dayOffset(-1),
+		fecha_lectura: null,
+		origen: "seed",
+	},
+	{
+		notificacion_id: formatMockId("NOT", 5),
+		tipo_evento: "SOLICITUD_ROL_REGISTRADA",
+		destinatario_rol: "DIR-E",
+		destinatario_usuario_id: 2,
+		mensaje: "Nueva solicitud de acreditación INV-E pendiente de revisión.",
+		solicitud_id: null,
+		conciliacion_id: null,
+		accion_url: `/panel/solicitudes-rol/${formatMockId("SR", 2)}`,
+		leida: false,
+		fecha_creacion: dayOffset(-2),
 		fecha_lectura: null,
 		origen: "seed",
 	},
@@ -1172,6 +1284,9 @@ export function createSeedDatabase(): MockDatabase {
 		})),
 		fuentes: FUENTES.map((item) => ({ ...item })),
 		historial_solicitud: HISTORIAL.map((item) => ({ ...item })),
+		solicitudes_rol: SOLICITUDES_ROL.map((item) => ({ ...item })),
+		historial_solicitud_rol: HISTORIAL_SOLICITUD_ROL.map((item) => ({ ...item })),
+		info_investigador_externo: INFO_INVESTIGADOR_EXTERNO.map((item) => ({ ...item })),
 		notificaciones: NOTIFICACIONES.map((item) => ({ ...item })),
 		logs_auditoria: LOGS_AUDITORIA.map((item) => ({
 			...item,

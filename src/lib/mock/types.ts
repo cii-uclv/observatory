@@ -121,6 +121,58 @@ export type EstadoSolicitudCodigo =
 	| "RECURRENTE_ACTIVA"
 	| "PENDIENTE_CONFIRMACION_FUENTES_GES_I";
 
+export type EstadoSolicitudRolCodigo = "PENDIENTE" | "EN_PROCESO" | "APROBADA" | "RECHAZADA";
+
+export interface SolicitudRol {
+	solicitud_rol_id: string;
+	usuario_id: number;
+	nombre_usuario: string;
+	correo_electronico: string;
+	nombres: string;
+	apellidos: string;
+	rol_solicitante: RolCodigo;
+	institucion: string;
+	grado_academico: string;
+	area_interes: string;
+	motivacion: string;
+	estado: EstadoSolicitudRolCodigo;
+	fecha_solicitud: string;
+	fecha_actualizacion: string;
+	revisor_usuario_id: number | null;
+	revisor_rol: RolCodigo | null;
+	revisor_nombre: string | null;
+	fecha_revision: string | null;
+	solicitud_aprobada_por: number | null;
+	fecha_aprobacion: string | null;
+	observaciones: string | null;
+	origen: OrigenDato;
+}
+
+export interface HistorialSolicitudRol {
+	historial_solicitud_rol_id: string;
+	solicitud_rol_id: string;
+	estado_anterior: EstadoSolicitudRolCodigo | null;
+	estado_nuevo: EstadoSolicitudRolCodigo;
+	actor_rol: RolCodigo | "SIS-O";
+	actor_usuario_id: number | null;
+	motivo: string;
+	fecha: string;
+	origen: OrigenDato;
+}
+
+export interface InfoInvestigadorExterno {
+	info_investigador_id: string;
+	usuario_id: number;
+	institucion: string;
+	grado_academico: string;
+	area_interes: string;
+	motivacion: string;
+	solicitud_aprobada_por: number | null;
+	fecha_aprobacion: string | null;
+	ultima_actividad: string;
+	origen: OrigenDato;
+}
+
 export type PrioridadCodigo = "baja" | "media" | "alta";
 
 export type PeriodicidadCodigo =
@@ -191,7 +243,10 @@ export type TipoEventoNotificacion =
 	| "SUSCRIPCION_NUEVO_INFORME"
 	| "NUEVA_FUENTE_DISPONIBLE"
 	| "RECORDATORIO_VERIFICACION"
-	| "BIENVENIDA";
+	| "BIENVENIDA"
+	| "SOLICITUD_ROL_REGISTRADA"
+	| "SOLICITUD_ROL_APROBADA"
+	| "SOLICITUD_ROL_RECHAZADA";
 
 export interface Notificacion {
 	notificacion_id: string;
@@ -272,6 +327,9 @@ export interface MockDatabase {
 	solicitudes: Solicitud[];
 	fuentes: Fuente[];
 	historial_solicitud: HistorialSolicitud[];
+	solicitudes_rol: SolicitudRol[];
+	historial_solicitud_rol: HistorialSolicitudRol[];
+	info_investigador_externo: InfoInvestigadorExterno[];
 	notificaciones: Notificacion[];
 	logs_auditoria: LogAuditoria[];
 }

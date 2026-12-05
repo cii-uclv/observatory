@@ -137,7 +137,7 @@ describe("mock event hooks", () => {
 			solicitud_id: "SOL-0001",
 		});
 
-		expect(notification.notificacion_id).toBe("NOT-0005");
+		expect(notification.notificacion_id).toBe("NOT-0006");
 		expect(listener).toHaveBeenCalledWith(notification);
 
 		unsubscribe();
