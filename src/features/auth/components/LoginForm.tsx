@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
-import { CheckCircle2, CircleAlert, Lock, LogIn, User } from "lucide-react";
+import { ArrowLeft, CheckCircle2, CircleAlert, Lock, LogIn, User } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle, Button } from "@/components/ui";
+import { sanitizeNextPath } from "@/lib/auth/redirect";
 
-import { useLoginUser, usePasswordToggle } from "../hooks";
+import { useLoginUser, usePasswordToggle, useSession } from "../hooks";
 
 import { AuthSwitchLink, InputField, RigthAddon } from ".";
 
@@ -17,12 +20,20 @@ interface LoginFormProps {
 }
 
 export const LoginForm = ({ nextPath, registered = false, expired = false }: LoginFormProps) => {
+	const router = useRouter();
+	const { session, isLoading: isSessionLoading } = useSession();
 	const { register, handleSubmit, errors, isSubmitting, errorMessage } = useLoginUser({
 		redirectTo: nextPath,
 	});
 	const { showPassword, togglePasswordVisibility, inputType } = usePasswordToggle();
 	const showRegisteredNotice = registered;
 	const showExpiredNotice = expired;
+
+	useEffect(() => {
+		if (!isSessionLoading && session && !isSubmitting) {
+			router.replace(sanitizeNextPath(nextPath) ?? "/panel");
+		}
+	}, [isSessionLoading, isSubmitting, nextPath, router, session]);
 
 	useEffect(() => {
 		if (!registered && !expired) {
@@ -159,6 +170,16 @@ export const LoginForm = ({ nextPath, registered = false, expired = false }: Log
 					disabled={isSubmitting}
 					url="/register"
 				/>
+
+				<div className="mt-4 text-center">
+					<Link
+						href="/"
+						className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-xs font-medium transition-colors"
+					>
+						<ArrowLeft size={14} aria-hidden="true" />
+						<span>Volver al inicio</span>
+					</Link>
+				</div>
 			</div>
 		</div>
 	);

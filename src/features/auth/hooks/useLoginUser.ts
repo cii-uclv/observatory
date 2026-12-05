@@ -21,7 +21,7 @@ export const useLoginUser = ({ redirectTo }: UseLoginUserOptions = {}) => {
 	const router = useRouter();
 	const queryClient = useQueryClient();
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
-	const safeRedirect = sanitizeNextPath(redirectTo) ?? "/";
+	const safeRedirect = sanitizeNextPath(redirectTo) ?? "/panel";
 
 	const {
 		register,

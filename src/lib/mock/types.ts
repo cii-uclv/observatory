@@ -53,6 +53,32 @@ export interface UsuarioDemo {
 	actualizado_en: string;
 }
 
+export type PreferenciaNotificacionCodigo = "inmediata" | "diaria" | "semanal" | "ninguna";
+
+export type DiaSemanaCodigo =
+	| "lunes"
+	| "martes"
+	| "miercoles"
+	| "jueves"
+	| "viernes"
+	| "sabado"
+	| "domingo";
+
+export interface PerfilUsuario {
+	perfil_usuario_id: number;
+	usuario_id: number;
+	telefono: string | null;
+	fecha_nacimiento: string | null;
+	direccion: string | null;
+	foto: string | null;
+	preferencia_notificacion: PreferenciaNotificacionCodigo;
+	digest_dia_semana: DiaSemanaCodigo | null;
+	digest_hora: string | null;
+	acepta_emails: boolean;
+	creado_en: string;
+	actualizado_en: string;
+}
+
 export type EstadoSolicitudCodigo =
 	| "REGISTRADA"
 	| "EN_VALIDACION_TECNICA"
@@ -216,6 +242,7 @@ export interface MockDatabase {
 	permisos: Permiso[];
 	rol_permisos: RolPermiso[];
 	usuarios: UsuarioDemo[];
+	perfiles_usuario: PerfilUsuario[];
 	catalogos: Catalogos;
 	solicitudes: Solicitud[];
 	fuentes: Fuente[];

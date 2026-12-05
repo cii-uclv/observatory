@@ -126,6 +126,7 @@ export { createSeedDatabase, SEED_VERSION } from "./seed";
 export type {
 	CatalogoItem,
 	Catalogos,
+	DiaSemanaCodigo,
 	EstadoRecursoCodigo,
 	EstadoSolicitudCodigo,
 	Fuente,
@@ -137,8 +138,10 @@ export type {
 	Notificacion,
 	OperacionAuditoria,
 	OrigenDato,
+	PerfilUsuario,
 	PeriodicidadCodigo,
 	Permiso,
+	PreferenciaNotificacionCodigo,
 	PrioridadCodigo,
 	Rol,
 	RolCodigo,

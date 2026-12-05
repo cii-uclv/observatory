@@ -9,12 +9,15 @@ import { formatMockId } from "./ids";
 import type {
 	CatalogoItem,
 	Catalogos,
+	DiaSemanaCodigo,
 	Fuente,
 	HistorialSolicitud,
 	LogAuditoria,
 	MockDatabase,
 	Notificacion,
+	PerfilUsuario,
 	Permiso,
+	PreferenciaNotificacionCodigo,
 	Rol,
 	RolCodigo,
 	RolPermiso,
@@ -22,7 +25,7 @@ import type {
 	UsuarioDemo,
 } from "./types";
 
-export const SEED_VERSION = "1.0.0";
+export const SEED_VERSION = "1.1.0";
 
 const SEED_BASE_DATE = "2026-01-15T09:00:00.000Z";
 
@@ -246,6 +249,95 @@ const USUARIOS: UsuarioDemo[] = [
 	usuario(7, "demo.investigador", "Iván", "Investigador", ["INV-E"]),
 	usuario(8, "demo.publico", "Paula", "Pública", ["USR-P"]),
 	usuario(9, "demo.multirrol", "Marta", "Multirrol", ["INV-E", "ESP-T", "USR-P"]),
+];
+
+function perfilUsuario(
+	usuarioId: number,
+	overrides: Partial<
+		Pick<
+			PerfilUsuario,
+			| "telefono"
+			| "fecha_nacimiento"
+			| "direccion"
+			| "foto"
+			| "preferencia_notificacion"
+			| "digest_dia_semana"
+			| "digest_hora"
+			| "acepta_emails"
+		>
+	> = {}
+): PerfilUsuario {
+	const preferencia: PreferenciaNotificacionCodigo =
+		overrides.preferencia_notificacion ?? "inmediata";
+	const digestDia: DiaSemanaCodigo | null =
+		overrides.digest_dia_semana !== undefined
+			? overrides.digest_dia_semana
+			: preferencia === "semanal"
+				? "lunes"
+				: null;
+	const digestHora: string | null =
+		overrides.digest_hora !== undefined
+			? overrides.digest_hora
+			: preferencia === "diaria" || preferencia === "semanal"
+				? "08:00"
+				: null;
+
+	return {
+		perfil_usuario_id: usuarioId,
+		usuario_id: usuarioId,
+		telefono: overrides.telefono ?? `+53 7 830 010${usuarioId}`,
+		fecha_nacimiento: overrides.fecha_nacimiento ?? `198${usuarioId}-05-1${usuarioId}`,
+		direccion: overrides.direccion ?? "Av. Salvador Allende #666, Centro Habana, La Habana",
+		foto: overrides.foto ?? null,
+		preferencia_notificacion: preferencia,
+		digest_dia_semana: digestDia,
+		digest_hora: digestHora,
+		acepta_emails: overrides.acepta_emails ?? true,
+		creado_en: dayOffset(-30),
+		actualizado_en: dayOffset(-1),
+	};
+}
+
+const PERFILES_USUARIO: PerfilUsuario[] = [
+	perfilUsuario(1, { preferencia_notificacion: "inmediata", acepta_emails: true }),
+	perfilUsuario(2, {
+		preferencia_notificacion: "semanal",
+		digest_dia_semana: "lunes",
+		digest_hora: "08:30",
+		acepta_emails: true,
+	}),
+	perfilUsuario(3, {
+		preferencia_notificacion: "diaria",
+		digest_dia_semana: null,
+		digest_hora: "09:00",
+		acepta_emails: true,
+	}),
+	perfilUsuario(4, { preferencia_notificacion: "inmediata", acepta_emails: true }),
+	perfilUsuario(5, {
+		preferencia_notificacion: "semanal",
+		digest_dia_semana: "miercoles",
+		digest_hora: "10:00",
+		acepta_emails: true,
+	}),
+	perfilUsuario(6, {
+		preferencia_notificacion: "diaria",
+		digest_dia_semana: null,
+		digest_hora: "08:00",
+		acepta_emails: true,
+	}),
+	perfilUsuario(7, { preferencia_notificacion: "inmediata", acepta_emails: true }),
+	perfilUsuario(8, {
+		preferencia_notificacion: "semanal",
+		digest_dia_semana: "viernes",
+		digest_hora: "14:00",
+		acepta_emails: false,
+	}),
+	perfilUsuario(9, {
+		preferencia_notificacion: "diaria",
+		digest_dia_semana: null,
+		digest_hora: "08:00",
+		acepta_emails: true,
+	}),
 ];
 
 const ESTADOS_SOLICITUD: CatalogoItem[] = [
@@ -790,6 +882,7 @@ export function createSeedDatabase(): MockDatabase {
 		permisos: PERMISOS.map((permiso) => ({ ...permiso })),
 		rol_permisos: rolPermisos(),
 		usuarios: USUARIOS.map((item) => ({ ...item, roles: [...item.roles] })),
+		perfiles_usuario: PERFILES_USUARIO.map((item) => ({ ...item })),
 		catalogos: cloneCatalogos(CATALOGOS),
 		solicitudes: SOLICITUDES.map((item) => ({
 			...item,

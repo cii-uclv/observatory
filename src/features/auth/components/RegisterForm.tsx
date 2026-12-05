@@ -1,6 +1,8 @@
 "use client";
 
-import { ArrowRight, CircleAlert, Mail, User } from "lucide-react";
+import Link from "next/link";
+
+import { ArrowLeft, ArrowRight, CircleAlert, Mail, User } from "lucide-react";
 
 import { Button } from "@/components/ui";
 import { useRegitsterUser } from "@/features/auth/hooks/useRegitsterUser";
@@ -63,7 +65,7 @@ export const RegisterForm = () => {
 						required
 						icon={<Mail size={18} strokeWidth={2.5} />}
 						labelClassName="font-semibold"
-						description="Usaremos tu correo para verificación"
+						description="Usa un correo electrónico válido"
 					/>
 
 					{/* Nombre y apellidos */}
@@ -159,6 +161,16 @@ export const RegisterForm = () => {
 					disabled={isSubmitting}
 					url="/login"
 				/>
+
+				<div className="mt-4 text-center">
+					<Link
+						href="/"
+						className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 text-xs font-medium transition-colors"
+					>
+						<ArrowLeft size={14} aria-hidden="true" />
+						<span>Volver al inicio</span>
+					</Link>
+				</div>
 			</div>
 		</div>
 	);
