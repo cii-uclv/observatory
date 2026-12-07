@@ -5,19 +5,20 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const inputVariants = cva(
-	"flex w-full rounded-md border bg-background text-sm transition-colors outline-none placeholder:text-muted-foreground",
+	"flex w-full rounded-md border bg-background/60 text-sm text-foreground transition-[border-color,box-shadow,background-color] outline-none placeholder:text-muted-foreground/80",
 	{
 		variants: {
 			variant: {
-				default: "border-input focus:border-ring focus:ring-2 focus:ring-ring/30",
-				error: "border-destructive focus:border-destructive focus:ring-2 focus:ring-destructive/30",
-				success: "border-green-500 focus:border-green-500 focus:ring-2 focus:ring-green-500/30",
-				ghost: "border-transparent bg-muted focus:border-ring focus:ring-2 focus:ring-ring/20",
+				default: "border-input focus:border-primary/60 focus:ring-2 focus:ring-ring/25",
+				error: "border-destructive focus:border-destructive focus:ring-2 focus:ring-destructive/25",
+				success: "border-success/60 focus:border-success focus:ring-2 focus:ring-success/25",
+				ghost:
+					"border-transparent bg-muted focus:border-primary/60 focus:ring-2 focus:ring-ring/20",
 			},
 			inputSize: {
-				sm: "h-8 px-2 text-xs",
+				sm: "h-8 px-2.5 text-xs",
 				md: "h-10 px-3 text-sm",
-				lg: "h-12 px-4 text-base",
+				lg: "h-11 px-4 text-sm",
 			},
 		},
 		defaultVariants: {

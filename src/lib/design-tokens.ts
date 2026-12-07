@@ -45,6 +45,13 @@ export const colors = {
 	backgroundLight: "bg-background-light",
 	backgroundDark: "bg-background-dark",
 	surfaceDark: "bg-surface-dark",
+	surface1: "bg-surface-1",
+	surface2: "bg-surface-2",
+	surface3: "bg-surface-3",
+	gridLine: "bg-grid-line",
+	signal: "bg-signal",
+	signalSoft: "bg-signal-soft",
+	data: "bg-data",
 
 	// Neutral scale
 	neutral50: "bg-neutral-50",

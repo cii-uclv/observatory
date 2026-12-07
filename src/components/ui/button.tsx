@@ -5,28 +5,31 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-	"inline-flex items-center justify-center rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
+	"inline-flex items-center justify-center gap-2 rounded-md border border-transparent font-medium tracking-[0.01em] transition-[background-color,border-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
 	{
 		variants: {
 			variant: {
-				default: "bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/95",
+				default:
+					"bg-primary text-primary-foreground shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)] hover:bg-primary/90 active:bg-primary/95",
 				destructive:
 					"bg-destructive text-destructive-foreground hover:bg-destructive/90 active:bg-destructive/95",
 				outline:
-					"border border-input bg-background hover:bg-accent hover:text-accent-foreground active:bg-accent/90",
+					"border-border bg-transparent text-foreground hover:border-primary/50 hover:bg-accent hover:text-foreground active:bg-accent/90",
 				secondary:
-					"bg-secondary text-secondary-foreground hover:bg-secondary/80 active:bg-secondary/90",
-				ghost: "hover:bg-accent hover:text-accent-foreground active:bg-accent/90",
-				link: "text-primary underline-offset-4 hover:underline",
+					"border-border bg-secondary text-secondary-foreground hover:bg-secondary/80 active:bg-secondary/90",
+				ghost: "text-foreground hover:bg-accent hover:text-foreground active:bg-accent/90",
+				link: "h-auto px-0 text-primary underline-offset-4 hover:underline",
 				warning: "bg-warning text-warning-foreground hover:bg-warning/90 active:bg-warning/95",
 				success: "bg-success text-success-foreground hover:bg-success/90 active:bg-success/95",
+				signal:
+					"border-primary/40 bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/95",
 			},
 			size: {
-				xs: "h-7 px-2 text-xs",
-				sm: "h-8 px-3 text-sm",
-				md: "h-10 px-4 text-base",
-				lg: "h-12 px-6 text-lg",
-				xl: "h-14 px-8 text-xl",
+				xs: "h-7 px-2.5 text-[0.7rem]",
+				sm: "h-8 px-3 text-xs",
+				md: "h-10 px-4 text-sm",
+				lg: "h-11 px-6 text-sm",
+				xl: "h-12 px-8 text-base",
 				icon: "h-10 w-10",
 				"icon-sm": "h-8 w-8",
 				"icon-lg": "h-12 w-12",
