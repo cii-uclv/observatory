@@ -1,178 +1,153 @@
 "use client";
+
 import Link from "next/link";
 
 import { Globe, Mail, MapPin, Phone, Send, Share2 } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+
 export const ContactSection = () => {
 	return (
-		<section className="bg-background-alt py-20" id="contacto">
+		<section className="bg-background py-20" id="contacto">
 			<div className="mx-auto max-w-7xl px-6">
-				<div className="flex flex-col gap-16 lg:flex-row">
-					{/* COLUMNA IZQUIERDA: FORMULARIO */}
-					<div className="lg:w-2/3">
-						<div className="mb-10">
-							<h2 className="border-primary text-foreground mb-4 border-l-4 pl-4 text-3xl font-bold md:text-4xl">
-								Contacte con Nosotros
-							</h2>
-							<p className="text-muted-foreground">
-								Utilice el siguiente formulario para enviarnos sus consultas técnicas, solicitudes
-								de información o reportes institucionales.
-							</p>
-						</div>
+				<div className="grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+					<div>
+						<p className="section-index">03 / Contacto</p>
+						<h2 className="font-display text-foreground mt-5 text-3xl font-bold tracking-[-0.03em] md:text-4xl">
+							Contacte con nosotros
+						</h2>
+						<p className="text-muted-foreground mt-4 max-w-2xl leading-relaxed">
+							Utilice el siguiente formulario para enviarnos sus consultas técnicas, solicitudes de
+							información o reportes institucionales.
+						</p>
 
 						<form
-							className="grid grid-cols-1 gap-6 md:grid-cols-2"
+							className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2"
 							onSubmit={(e) => e.preventDefault()}
 						>
 							<div className="flex flex-col gap-2">
-								<label className="text-foreground text-sm font-semibold" htmlFor="fullName">
-									Nombre Completo
+								<label
+									className="text-muted-foreground font-mono text-[0.66rem] tracking-[0.14em] uppercase"
+									htmlFor="fullName"
+								>
+									Nombre completo
 								</label>
-								<input
-									className="focus:border-primary focus:ring-primary border-input bg-background/50 w-full rounded-lg border px-4 py-3 transition-all outline-none focus:ring-1"
-									id="fullName"
-									placeholder="Ej. Juan Pérez García"
-									type="text"
-								/>
+								<Input id="fullName" placeholder="Ej. Juan Pérez García" type="text" />
 							</div>
-
 							<div className="flex flex-col gap-2">
-								<label className="text-foreground text-sm font-semibold" htmlFor="email">
-									Correo Institucional
+								<label
+									className="text-muted-foreground font-mono text-[0.66rem] tracking-[0.14em] uppercase"
+									htmlFor="email"
+								>
+									Correo institucional
 								</label>
-								<input
-									className="focus:border-primary focus:ring-primary border-input bg-background/50 w-full rounded-lg border px-4 py-3 transition-all outline-none focus:ring-1"
-									id="email"
-									placeholder="usuario@dominio.cu"
-									type="email"
-								/>
+								<Input id="email" placeholder="usuario@dominio.cu" type="email" />
 							</div>
-
 							<div className="flex flex-col gap-2 md:col-span-2">
-								<label className="text-foreground text-sm font-semibold" htmlFor="subject">
+								<label
+									className="text-muted-foreground font-mono text-[0.66rem] tracking-[0.14em] uppercase"
+									htmlFor="subject"
+								>
 									Asunto
 								</label>
-								<input
-									className="focus:border-primary focus:ring-primary border-input bg-background/50 w-full rounded-lg border px-4 py-3 transition-all outline-none focus:ring-1"
-									id="subject"
-									placeholder="Motivo de su mensaje"
-									type="text"
-								/>
+								<Input id="subject" placeholder="Motivo de su mensaje" type="text" />
 							</div>
-
 							<div className="flex flex-col gap-2 md:col-span-2">
-								<label className="text-foreground text-sm font-semibold" htmlFor="message">
+								<label
+									className="text-muted-foreground font-mono text-[0.66rem] tracking-[0.14em] uppercase"
+									htmlFor="message"
+								>
 									Mensaje
 								</label>
-								<textarea
-									className="focus:border-primary focus:ring-primary border-input bg-background/50 min-h-[160px] w-full resize-none rounded-lg border px-4 py-3 transition-all outline-none focus:ring-1"
+								<Textarea
 									id="message"
+									className="min-h-[160px] resize-y"
 									placeholder="Escriba aquí los detalles de su consulta..."
-								></textarea>
+								/>
 							</div>
-
-							<div className="mt-2 md:col-span-2">
-								<button className="bg-primary flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg px-10 py-4 font-bold text-white shadow-lg transition-all hover:opacity-90 md:w-auto">
-									<span className="text-[20px]">
-										<Send />
-									</span>
-									Enviar Mensaje
-								</button>
+							<div className="md:col-span-2">
+								<Button type="submit" className="w-full md:w-auto">
+									<Send className="size-4" aria-hidden="true" />
+									Enviar mensaje
+								</Button>
 							</div>
 						</form>
 					</div>
 
-					{/* COLUMNA DERECHA: INFO DE CONTACTO */}
-					<div className="lg:w-1/3">
-						<div className="border-input bg-background/50 h-full rounded-lg border p-8">
-							<h3 className="text-foreground mb-8 flex items-center gap-2 text-xl font-bold">
-								<span className="text-primary">
-									<MapPin />
+					<div className="border-border bg-surface-1 rounded-lg border p-6 sm:p-8">
+						<p className="text-muted-foreground font-mono text-[0.66rem] tracking-[0.16em] uppercase">
+							Información de contacto
+						</p>
+						<div className="mt-8 flex flex-col gap-6">
+							<div className="border-border flex gap-4 border-b pb-6">
+								<span className="border-primary/30 bg-primary/10 text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-md border">
+									<MapPin className="size-4" aria-hidden="true" />
 								</span>
-								Información de Contacto
-							</h3>
-
-							<div className="flex flex-col gap-8">
-								{/* Dirección */}
-								<div className="flex gap-4">
-									<div className="text-primary border-input bg-card flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border shadow-sm">
-										<span className="text-primary">
-											<MapPin />
-										</span>
-									</div>
-									<div>
-										<h4 className="text-foreground mb-1 text-sm font-semibold tracking-wide uppercase">
-											Dirección Física
-										</h4>
-										<p className="text-muted-foreground text-sm leading-relaxed">
-											Avenida Salvador Allende No. 666, Plaza de la Revolución, La Habana, Cuba.
-										</p>
-									</div>
-								</div>
-
-								{/* Teléfono */}
-								<div className="flex gap-4">
-									<div className="text-primary border-input bg-card flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border shadow-sm">
-										<span className="text-primary">
-											<Phone />
-										</span>
-									</div>
-									<div>
-										<h4 className="text-foreground mb-1 text-sm font-semibold tracking-wide uppercase">
-											Atención Telefónica
-										</h4>
-										<p className="text-muted-foreground text-sm leading-relaxed">
-											(+53) 7 877 5000
-											<br />
-											Lunes - Viernes: 8:00 AM - 4:30 PM
-										</p>
-									</div>
-								</div>
-
-								{/* Digital */}
-								<div className="flex gap-4">
-									<div className="text-primary border-input bg-card flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border shadow-sm">
-										<span className="text-primary">
-											<Mail />
-										</span>
-									</div>
-									<div>
-										<h4 className="text-foreground mb-1 text-sm font-semibold tracking-wide uppercase">
-											Canales Digitales
-										</h4>
-										<p className="text-muted-foreground mb-4 text-sm leading-relaxed">
-											contacto@ocem.minem.gob.cu
-										</p>
-										<div className="flex gap-3">
-											{["Globe", "Share2", "Mail"].map((icon) => {
-												const IconComponent =
-													icon === "Globe" ? Globe : icon === "Share2" ? Share2 : Mail;
-												return (
-													<Link
-														key={icon}
-														href="/"
-														className="hover:bg-primary hover:border-primary border-input bg-card text-muted-foreground flex h-9 w-9 items-center justify-center rounded-lg border transition-all hover:text-white"
-													>
-														<span className="text-[18px]">
-															<IconComponent />
-														</span>
-													</Link>
-												);
-											})}
-										</div>
-									</div>
-								</div>
-							</div>
-
-							{/* Nota al pie */}
-							<div className="border-input mt-12 border-t pt-8">
-								<div className="border-destructive/20 bg-destructive/5 rounded-lg p-4">
-									<p className="text-destructive text-xs leading-relaxed font-medium italic">
-										&quot;Comprometidos con la transparencia y el acceso a la información
-										estratégica del sector energético cubano.&quot;
+								<div>
+									<h3 className="text-foreground font-mono text-[0.66rem] tracking-[0.14em] uppercase">
+										Dirección física
+									</h3>
+									<p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+										Avenida Salvador Allende No. 666, Plaza de la Revolución, La Habana, Cuba.
 									</p>
 								</div>
 							</div>
+							<div className="border-border flex gap-4 border-b pb-6">
+								<span className="border-primary/30 bg-primary/10 text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-md border">
+									<Phone className="size-4" aria-hidden="true" />
+								</span>
+								<div>
+									<h3 className="text-foreground font-mono text-[0.66rem] tracking-[0.14em] uppercase">
+										Atención telefónica
+									</h3>
+									<p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+										(+53) 7 877 5000
+										<br />
+										Lunes - Viernes: 8:00 AM - 4:30 PM
+									</p>
+								</div>
+							</div>
+							<div className="flex gap-4">
+								<span className="border-primary/30 bg-primary/10 text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-md border">
+									<Mail className="size-4" aria-hidden="true" />
+								</span>
+								<div>
+									<h3 className="text-foreground font-mono text-[0.66rem] tracking-[0.14em] uppercase">
+										Canales digitales
+									</h3>
+									<p className="text-muted-foreground mt-2 text-sm leading-relaxed">
+										contacto@ocem.minem.gob.cu
+									</p>
+									<div className="mt-4 flex gap-2">
+										{[
+											{ href: "https://www.minem.gob.cu", icon: Globe, label: "Sitio web" },
+											{ href: "mailto:contacto@ocem.minem.gob.cu", icon: Mail, label: "Correo" },
+											{
+												href: "https://www.minem.gob.cu/compartir",
+												icon: Share2,
+												label: "Compartir",
+											},
+										].map((item) => (
+											<Link
+												key={item.label}
+												href={item.href}
+												aria-label={item.label}
+												className="border-border text-muted-foreground hover:border-primary/50 hover:text-foreground inline-flex h-9 w-9 items-center justify-center rounded-md border transition-colors"
+											>
+												<item.icon className="size-4" aria-hidden="true" />
+											</Link>
+										))}
+									</div>
+								</div>
+							</div>
+						</div>
+						<div className="border-primary/20 bg-primary/5 mt-8 border-l-2 px-4 py-3">
+							<p className="text-muted-foreground text-sm leading-relaxed">
+								Comprometidos con la transparencia y el acceso a la información estratégica del
+								sector energético cubano.
+							</p>
 						</div>
 					</div>
 				</div>
