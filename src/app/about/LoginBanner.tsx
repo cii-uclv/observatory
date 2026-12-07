@@ -4,18 +4,24 @@ import { ArrowRight } from "lucide-react";
 
 export default function LoginBanner() {
 	return (
-		<div className="relative">
-			<div className="absolute -top-8 right-0 left-0 z-30 flex justify-center px-4">
+		<section className="bg-background border-border border-b">
+			<div className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-8 sm:flex-row sm:items-center sm:justify-between">
+				<div>
+					<p className="text-muted-foreground font-mono text-[0.66rem] tracking-[0.16em] uppercase">
+						Acceso
+					</p>
+					<p className="text-foreground mt-2 text-sm font-medium">
+						¿Ya formas parte del Observatorio?
+					</p>
+				</div>
 				<Link
-					className="bg-primary hover:bg-primary/90 group text-background flex transform items-center gap-3 rounded-lg px-8 py-4 font-bold shadow-lg transition-all hover:scale-105"
+					className="border-primary/40 bg-primary/10 text-primary hover:bg-primary/15 inline-flex items-center gap-2 self-start rounded-md border px-4 py-2.5 text-sm font-medium transition-colors"
 					href="/login"
 				>
-					Inicia Sesión en nuestro observatorio
-					<span className="bg-background text-primary rounded-full p-1 transition-transform group-hover:translate-x-1">
-						<ArrowRight className="text-sm" />
-					</span>
+					Inicia sesión en nuestro observatorio
+					<ArrowRight className="size-4" aria-hidden="true" />
 				</Link>
 			</div>
-		</div>
+		</section>
 	);
 }
