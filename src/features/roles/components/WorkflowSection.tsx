@@ -29,18 +29,9 @@ const STEPS = [
 ] as const;
 
 const PARALLEL_ROLES = [
-	{
-		code: "ESP-T",
-		text: "Detecta tendencias temáticas y coordina grupos de expertos.",
-	},
-	{
-		code: "DIR-01",
-		text: "Arbitra conflictos de pertinencia y autoriza publicaciones externas.",
-	},
-	{
-		code: "ADM-S",
-		text: "Administra usuarios, permisos y reglas de acceso.",
-	},
+	{ code: "ESP-T", text: "Detecta tendencias temáticas y coordina grupos de expertos." },
+	{ code: "DIR-01", text: "Arbitra conflictos de pertinencia y autoriza publicaciones externas." },
+	{ code: "ADM-S", text: "Administra usuarios, permisos y reglas de acceso." },
 ] as const;
 
 const GUARANTEES = [
@@ -66,17 +57,18 @@ export function WorkflowSection() {
 		<section
 			id="flujo"
 			aria-labelledby="flujo-title"
-			className="border-border bg-background-alt scroll-mt-32 border-t py-20 lg:py-28"
+			className="border-border bg-surface-1 scroll-mt-32 border-t py-20 lg:py-28"
 		>
 			<div className="mx-auto max-w-7xl px-6">
 				<div className="max-w-3xl">
+					<p className="section-index">Flujo</p>
 					<h2
 						id="flujo-title"
-						className="font-heading text-foreground text-3xl font-bold tracking-tight text-balance md:text-4xl"
+						className="font-display text-foreground mt-4 text-3xl font-bold tracking-[-0.03em] text-balance md:text-4xl"
 					>
 						Del dato a la decisión
 					</h2>
-					<p className="text-muted-foreground mt-4 leading-relaxed text-pretty">
+					<p className="text-muted-foreground mt-4 leading-relaxed">
 						La ruta principal conecta a quien aporta una fuente con quien la valida, la analiza y la
 						convierte en información pública. Cada rol interviene en un paso distinto.
 					</p>
@@ -86,16 +78,14 @@ export function WorkflowSection() {
 					{STEPS.map((step, index) => (
 						<li key={step.title} className="border-border border-t pt-6">
 							<div className="flex items-center gap-3">
-								<span className="border-primary/20 bg-primary/5 text-primary flex h-9 w-9 items-center justify-center rounded-full border font-mono text-sm font-semibold">
+								<span className="border-primary/30 bg-primary/10 text-primary flex h-8 w-8 items-center justify-center rounded-md border font-mono text-[0.68rem] font-semibold">
 									{index + 1}
 								</span>
-								<span className="text-primary font-mono text-[11px] font-semibold tracking-wider uppercase">
+								<span className="text-primary font-mono text-[0.64rem] tracking-[0.12em] uppercase">
 									{step.code}
 								</span>
 							</div>
-							<h3 className="font-heading text-foreground mt-4 text-lg font-semibold">
-								{step.title}
-							</h3>
+							<h3 className="text-foreground mt-4 text-base font-semibold">{step.title}</h3>
 							<p className="text-muted-foreground mt-2 text-sm leading-relaxed">
 								{step.description}
 							</p>
@@ -103,12 +93,14 @@ export function WorkflowSection() {
 					))}
 				</ol>
 
-				<div className="border-border mt-16 border-t pt-8">
-					<h3 className="font-heading text-foreground text-lg font-semibold">En paralelo</h3>
+				<div className="border-border mt-14 border-t pt-8">
+					<h3 className="text-foreground font-mono text-[0.68rem] tracking-[0.14em] uppercase">
+						En paralelo
+					</h3>
 					<div className="mt-5 grid gap-5 md:grid-cols-3">
 						{PARALLEL_ROLES.map((role) => (
 							<div key={role.code} className="flex gap-3">
-								<span className="text-primary font-mono text-[11px] font-semibold tracking-wider uppercase">
+								<span className="text-primary font-mono text-[0.64rem] tracking-[0.12em] uppercase">
 									{role.code}
 								</span>
 								<p className="text-muted-foreground text-sm leading-relaxed">{role.text}</p>
@@ -117,17 +109,16 @@ export function WorkflowSection() {
 					</div>
 				</div>
 
-				<div className="border-border mt-16 grid gap-6 border-t pt-8 md:grid-cols-3">
+				<div className="border-border mt-14 grid gap-6 border-t pt-8 md:grid-cols-3">
 					{GUARANTEES.map((guarantee) => {
 						const Icon = guarantee.icon;
-
 						return (
 							<div key={guarantee.title} className="flex gap-4">
-								<Icon aria-hidden="true" className="text-primary mt-0.5 h-5 w-5 shrink-0" />
+								<span className="border-border bg-background text-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-md border">
+									<Icon aria-hidden="true" className="h-4 w-4" />
+								</span>
 								<div>
-									<h3 className="font-heading text-foreground text-base font-semibold">
-										{guarantee.title}
-									</h3>
+									<h3 className="text-foreground text-sm font-semibold">{guarantee.title}</h3>
 									<p className="text-muted-foreground mt-1 text-sm leading-relaxed">
 										{guarantee.description}
 									</p>

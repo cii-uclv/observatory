@@ -19,7 +19,6 @@ function LevelMark({ level }: { level: CapabilityLevel }) {
 			</>
 		);
 	}
-
 	if (level === "partial") {
 		return (
 			<>
@@ -28,10 +27,9 @@ function LevelMark({ level }: { level: CapabilityLevel }) {
 			</>
 		);
 	}
-
 	return (
 		<>
-			<Minus aria-hidden="true" className="text-muted-foreground/40 h-4 w-4" />
+			<Minus aria-hidden="true" className="text-muted-foreground/45 h-4 w-4" />
 			<span className="sr-only">{LEVEL_LABELS[level]}</span>
 		</>
 	);
@@ -46,34 +44,38 @@ export function CapabilityMatrix() {
 		>
 			<div className="mx-auto max-w-7xl px-6">
 				<div className="max-w-3xl">
+					<p className="section-index">Comparativa</p>
 					<h2
 						id="capacidades-title"
-						className="font-heading text-foreground text-3xl font-bold tracking-tight text-balance md:text-4xl"
+						className="font-display text-foreground mt-4 text-3xl font-bold tracking-[-0.03em] text-balance md:text-4xl"
 					>
 						Quién puede hacer qué
 					</h2>
-					<p className="text-muted-foreground mt-4 leading-relaxed text-pretty">
+					<p className="text-muted-foreground mt-4 leading-relaxed">
 						Comparación directa de las capacidades principales. No sustituye el detalle de cada rol,
 						pero permite ubicar responsabilidades de un vistazo.
 					</p>
-					<p className="text-muted-foreground mt-3 text-xs md:hidden">
+					<p className="text-muted-foreground mt-3 font-mono text-[0.66rem] tracking-[0.08em] uppercase md:hidden">
 						Desliza horizontalmente para comparar todos los roles.
 					</p>
 				</div>
 
-				<div className="border-border bg-card mt-10 overflow-x-auto rounded-xl border">
+				<div className="border-border bg-card mt-10 overflow-x-auto rounded-lg border">
 					<table className="w-full min-w-[860px] border-collapse text-left text-sm">
 						<caption className="sr-only">Matriz de capacidades por rol del Observatorio.</caption>
 						<thead>
-							<tr className="border-border bg-muted/50 border-b">
-								<th scope="col" className="text-muted-foreground p-4 font-medium">
+							<tr className="border-border bg-surface-1 border-b">
+								<th
+									scope="col"
+									className="text-muted-foreground p-4 font-mono text-[0.66rem] font-medium tracking-[0.12em] uppercase"
+								>
 									Capacidad
 								</th>
 								{SYSTEM_ROLES.map((role) => (
 									<th
 										key={role.code}
 										scope="col"
-										className="text-muted-foreground p-4 text-center font-mono text-[11px] font-semibold tracking-wider"
+										className="text-muted-foreground p-4 text-center font-mono text-[0.66rem] font-semibold tracking-[0.1em]"
 									>
 										{role.code}
 										<span className="sr-only"> — {role.name}</span>
@@ -92,7 +94,6 @@ export function CapabilityMatrix() {
 									</th>
 									{SYSTEM_ROLES.map((role) => {
 										const level = row.levels[role.code] ?? "none";
-
 										return (
 											<td key={role.code} className="p-4 text-center">
 												<span className="inline-flex items-center justify-center">
@@ -117,7 +118,7 @@ export function CapabilityMatrix() {
 						Participación parcial
 					</span>
 					<span className="inline-flex items-center gap-2">
-						<Minus aria-hidden="true" className="h-4 w-4 opacity-40" />
+						<Minus aria-hidden="true" className="h-4 w-4 opacity-45" />
 						No corresponde
 					</span>
 				</div>

@@ -21,9 +21,10 @@ export function AccessNote() {
 		<section id="acceso" aria-labelledby="como-obtener-acceso" className="scroll-mt-32">
 			<div className="grid gap-8 lg:grid-cols-[minmax(0,0.62fr)_minmax(0,1.38fr)] lg:gap-14">
 				<div>
+					<p className="section-index">Acceso</p>
 					<h2
 						id="como-obtener-acceso"
-						className="font-heading text-foreground text-3xl font-bold tracking-tight md:text-4xl"
+						className="font-display text-foreground mt-4 text-3xl font-bold tracking-[-0.03em] md:text-4xl"
 					>
 						Cómo se obtiene acceso
 					</h2>
@@ -32,25 +33,21 @@ export function AccessNote() {
 						internos.
 					</p>
 				</div>
-
 				<div>
 					<ol className="grid gap-8 sm:grid-cols-3 sm:gap-6">
 						{ACCESS_STEPS.map((step, index) => (
 							<li key={step.title} className="border-border border-t pt-5">
-								<span className="text-primary font-mono text-xs font-semibold tracking-[0.14em]">
+								<span className="text-primary font-mono text-[0.68rem] tracking-[0.14em]">
 									{String(index + 1).padStart(2, "0")}
 								</span>
-								<h3 className="font-heading text-foreground mt-3 text-base font-bold">
-									{step.title}
-								</h3>
+								<h3 className="text-foreground mt-3 text-base font-semibold">{step.title}</h3>
 								<p className="text-muted-foreground mt-2 text-sm leading-relaxed">
 									{step.description}
 								</p>
 							</li>
 						))}
 					</ol>
-
-					<div className="border-border bg-muted/40 mt-8 border p-5">
+					<div className="border-primary/20 bg-primary/5 mt-8 border-l-2 px-5 py-4">
 						<p className="text-muted-foreground text-sm leading-relaxed">
 							La solicitud de Investigador Externo requiere identificar institución, área y motivo.
 							La aprobación es explícita y puede revocarse si dejan de cumplirse las condiciones.
