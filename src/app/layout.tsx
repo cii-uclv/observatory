@@ -7,7 +7,6 @@ import { Providers } from "./providers";
 
 import "./globals.css";
 
-// Configuración de fuentes
 const geistSans = Geist({
 	variable: "--font-geist-sans",
 	subsets: ["latin"],
@@ -24,11 +23,22 @@ const publicSans = Public_Sans({
 	variable: "--font-public-sans",
 });
 
-// Metadatos del sitio
 export const metadata: Metadata = {
 	title: "Hub Central OCEM - Observatorio Cubano de Energía y Minas",
 	description: "Plataforma estratégica cubana",
 };
+
+const themeInitScript = `
+(() => {
+	try {
+		const stored = localStorage.getItem("ocem-theme");
+		const theme = stored === "light" ? "light" : "dark";
+		document.documentElement.classList.toggle("dark", theme === "dark");
+	} catch {
+		document.documentElement.classList.add("dark");
+	}
+})();
+`;
 
 export default function RootLayout({
 	children,
@@ -36,9 +46,12 @@ export default function RootLayout({
 	children: React.ReactNode;
 }>) {
 	return (
-		<html lang="es">
+		<html lang="es" className="dark" suppressHydrationWarning>
+			<head>
+				<script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+			</head>
 			<body
-				className={` ${publicSans.className} ${geistSans.variable} ${geistMono.variable} antialiased`}
+				className={`${publicSans.className} ${geistSans.variable} ${geistMono.variable} bg-background text-foreground antialiased`}
 			>
 				<Providers>
 					<Navbar />
