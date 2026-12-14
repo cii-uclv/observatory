@@ -60,7 +60,7 @@ export function CapabilityMatrix() {
 					</p>
 				</div>
 
-				<div className="border-border bg-card mt-10 overflow-x-auto rounded-lg border">
+				<div className="border-border bg-card mt-10 overflow-x-auto rounded-lg border [contain:layout_paint]">
 					<table className="w-full min-w-[860px] border-collapse text-left text-sm">
 						<caption className="sr-only">Matriz de capacidades por rol del Observatorio.</caption>
 						<thead>
@@ -86,10 +86,7 @@ export function CapabilityMatrix() {
 						<tbody>
 							{CAPABILITY_MATRIX.map((row) => (
 								<tr key={row.capability} className="border-border border-b last:border-0">
-									<th
-										scope="row"
-										className="bg-card text-foreground sticky left-0 z-10 p-4 font-medium"
-									>
+									<th scope="row" className="text-foreground p-4 font-medium">
 										{row.capability}
 									</th>
 									{SYSTEM_ROLES.map((role) => {
