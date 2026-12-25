@@ -678,7 +678,7 @@ export class ApiClient {
 	 */
 	private buildBody(data: unknown, method: HttpMethod): string | undefined {
 		// Only include body for methods that support it
-		if (!["POST", "PUT", "PATCH"].includes(method) || data === undefined) {
+		if (!["POST", "PUT", "PATCH", "DELETE"].includes(method) || data === undefined) {
 			return undefined;
 		}
 

@@ -1,81 +1,90 @@
 /**
  * User Service
  *
- * Data layer for user operations.
- * Handles all API communication and data transformation.
+ * Data layer for user operations against the real backend.
+ * Responses are wrapped in { code, status, message, data }; paginated
+ * endpoints return { count, total_pages, current_page, next_page, prev_page, results }.
  */
 
-import { apiClient, ApiError } from "@/lib/api/api-client";
+import { ApiError, defaultClient } from "@/lib/api/api-client";
+import { API_ENDPOINTS } from "@/lib/constants";
 
-import { CreateUserDto, UpdateUserDto, UpdateUserPasswordDto, User, UserFilters } from "../types";
+import type {
+	BackendUser,
+	BackendUserPage,
+	CreateUserDto,
+	UpdateUserDto,
+	UpdateUserPasswordDto,
+	UserFilters,
+	UserRoleAssignmentPage,
+	UserRolesByUserFilters,
+} from "../types";
 
-/**
- * API User format (as received from the API)
- */
-interface ApiUser {
-	id: string;
-	email: string;
-	name: string;
-	role: string;
-	status: string;
-	avatar?: string;
-	created_at: string;
-	updated_at: string;
+type Envelope<T> = { code: number; status: string; message: string; data: T };
+
+function toUserParams(
+	filters?: UserFilters
+): Record<string, string | number | boolean | null | undefined> {
+	const params: Record<string, string | number | boolean | null | undefined> = {};
+
+	if (filters?.search !== undefined) params.search = filters.search;
+	if (filters?.is_active !== undefined) params.is_active = filters.is_active;
+	if (filters?.is_staff !== undefined) params.is_staff = filters.is_staff;
+	if (filters?.is_superuser !== undefined) params.is_superuser = filters.is_superuser;
+	if (filters?.include_inactive !== undefined) params.include_inactive = filters.include_inactive;
+	if (filters?.page !== undefined) params.page = filters.page;
+	if (filters?.page_size !== undefined) params.page_size = filters.page_size;
+
+	return params;
 }
 
-/**
- * Transform user data from API format to application format
- */
-function transformUserFromAPI(data: ApiUser): User {
-	return {
-		id: data.id,
-		email: data.email,
-		name: data.name,
-		role: data.role as User["role"],
-		status: data.status as User["status"],
-		avatar: data.avatar,
-		createdAt: new Date(data.created_at),
-		updatedAt: new Date(data.updated_at),
-	};
+function toUserRoleParams(
+	filters?: UserRolesByUserFilters
+): Record<string, string | number | boolean | null | undefined> {
+	const params: Record<string, string | number | boolean | null | undefined> = {};
+
+	if (filters?.search !== undefined) params.search = filters.search;
+	if (filters?.is_active !== undefined) params.is_active = filters.is_active;
+	if (filters?.temporal_status !== undefined) params.temporal_status = filters.temporal_status;
+	if (filters?.ordering !== undefined) params.ordering = filters.ordering;
+	if (filters?.page !== undefined) params.page = filters.page;
+	if (filters?.page_size !== undefined) params.page_size = filters.page_size;
+
+	return params;
 }
 
-/**
- * User Service
- *
- * Handles all user-related API operations.
- */
 export const userService = {
-	/**
-	 * Get all users with optional filters
-	 */
-	async getUsers(filters?: UserFilters): Promise<User[]> {
+	async getUsers(filters?: UserFilters): Promise<BackendUser[]> {
+		const page = await userService.getUsersPaginated(filters);
+		return page.users;
+	},
+
+	async getUsersPaginated(
+		filters?: UserFilters
+	): Promise<{ users: BackendUser[]; page: BackendUserPage }> {
 		try {
 			const isServer = typeof window === "undefined";
-			// Transform UserFilters to API params (convert enums to strings)
-			const params: Record<string, string | number | boolean | null | undefined> | undefined =
-				filters
-					? {
-							...(filters.search && { search: filters.search }),
-							...(filters.role && { role: filters.role }),
-							...(filters.status && { status: filters.status }),
-							...(filters.sortBy && { sortBy: filters.sortBy }),
-							...(filters.sortOrder && { sortOrder: filters.sortOrder }),
-						}
-					: undefined;
-			const data = await apiClient.get<ApiUser[]>("/users", {
-				params,
-				...(isServer && {
-					next: {
-						tags: ["users"],
-						revalidate: 3600, // Cache for 1 hour
-					},
-				}),
-			});
+			const envelope = await defaultClient.get<Envelope<BackendUserPage>>(
+				`${API_ENDPOINTS.USERS}/`,
+				{
+					params: toUserParams(filters),
+					...(isServer && {
+						next: {
+							tags: ["users"],
+							revalidate: 3600,
+						},
+					}),
+					raw: true,
+				}
+			);
 
-			return data.map(transformUserFromAPI);
+			return {
+				users: envelope.data.results,
+				page: envelope.data,
+			};
 		} catch (error) {
 			if (error instanceof ApiError) {
-				console.error("Error fetching users:", {
+				console.error("Error fetching users (paginated):", {
 					type: error.type,
 					status: error.status,
 					message: error.message,
@@ -85,13 +94,10 @@ export const userService = {
 		}
 	},
 
-	/**
-	 * Get a single user by ID
-	 */
-	async getUserById(id: string): Promise<User> {
+	async getUserById(id: string | number): Promise<BackendUser> {
 		try {
 			const isServer = typeof window === "undefined";
-			const data = await apiClient.get<ApiUser>(`/users/${id}`, {
+			return await defaultClient.get<BackendUser>(`${API_ENDPOINTS.USERS}/${id}/`, {
 				...(isServer && {
 					next: {
 						tags: ["users", `user-${id}`],
@@ -99,26 +105,20 @@ export const userService = {
 					},
 				}),
 			});
-
-			return transformUserFromAPI(data);
 		} catch (error) {
 			if (error instanceof ApiError) {
 				if (error.status === 404) {
-					throw new Error("User not found");
+					throw new Error("Usuario no encontrado");
 				}
-				throw new Error(`Failed to fetch user: ${error.message}`);
+				throw new Error(`No se pudo obtener el usuario: ${error.message}`);
 			}
 			throw error;
 		}
 	},
 
-	/**
-	 * Create a new user
-	 */
-	async createUser(dto: CreateUserDto): Promise<User> {
+	async createUser(dto: CreateUserDto): Promise<BackendUser> {
 		try {
-			const data = await apiClient.post<ApiUser>("/users", dto);
-			return transformUserFromAPI(data);
+			return await defaultClient.post<BackendUser>(`${API_ENDPOINTS.USERS}/`, dto);
 		} catch (error) {
 			if (error instanceof ApiError) {
 				console.error("Error creating user:", {
@@ -131,13 +131,9 @@ export const userService = {
 		}
 	},
 
-	/**
-	 * Update an existing user
-	 */
-	async updateUser(id: string, dto: UpdateUserDto): Promise<User> {
+	async updateUser(id: string | number, dto: UpdateUserDto): Promise<BackendUser> {
 		try {
-			const data = await apiClient.patch<ApiUser>(`/users/${id}`, dto);
-			return transformUserFromAPI(data);
+			return await defaultClient.patch<BackendUser>(`${API_ENDPOINTS.USERS}/${id}/`, dto);
 		} catch (error) {
 			if (error instanceof ApiError) {
 				console.error("Error updating user:", {
@@ -150,15 +146,16 @@ export const userService = {
 		}
 	},
 
-	/**
-	 * Update user password
-	 */
-	async updateUserPassword(id: string, dto: UpdateUserPasswordDto): Promise<void> {
+	async updateUserPassword(id: string | number, dto: UpdateUserPasswordDto): Promise<BackendUser> {
+		return userService.updateUser(id, { password: dto.password });
+	},
+
+	async deleteUser(id: string | number): Promise<void> {
 		try {
-			await apiClient.patch(`/users/${id}/password`, dto);
+			await defaultClient.delete(`${API_ENDPOINTS.USERS}/${id}/`);
 		} catch (error) {
 			if (error instanceof ApiError) {
-				console.error("Error updating user password:", {
+				console.error("Error deleting user:", {
 					type: error.type,
 					status: error.status,
 					message: error.message,
@@ -168,15 +165,20 @@ export const userService = {
 		}
 	},
 
-	/**
-	 * Delete a user
-	 */
-	async deleteUser(id: string): Promise<void> {
+	async getUserRoles(
+		id: string | number,
+		filters?: UserRolesByUserFilters
+	): Promise<UserRoleAssignmentPage> {
 		try {
-			await apiClient.delete(`/users/${id}`);
+			const envelope = await defaultClient.get<Envelope<UserRoleAssignmentPage>>(
+				`${API_ENDPOINTS.USERS}/${id}/roles/`,
+				{ params: toUserRoleParams(filters), raw: true }
+			);
+
+			return envelope.data;
 		} catch (error) {
 			if (error instanceof ApiError) {
-				console.error("Error deleting user:", {
+				console.error("Error fetching user roles:", {
 					type: error.type,
 					status: error.status,
 					message: error.message,

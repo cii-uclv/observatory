@@ -1,60 +1,42 @@
 /**
  * UserCard Component
- *
- * Displays a single user item in a card format.
- * Server Component by default.
- *
- * @example
- * ```tsx
- * <UserCard user={user} />
- * ```
  */
-
-import Image from "next/image";
 
 import { Badge, Card } from "@/components/ui";
 
-import { getUserRoleDisplayName, getUserStatusDisplayName } from "../lib/userUtils";
-import { User } from "../types";
+import { getUserDisplayName } from "../lib/userUtils";
+import type { User } from "../types";
 
 interface UserCardProps {
 	user: User;
 }
 
 export function UserCard({ user }: UserCardProps) {
+	const displayName = getUserDisplayName(user);
+
 	return (
 		<Card>
 			<div className="flex items-start gap-4">
-				{/* Avatar */}
-				{user.avatar ? (
-					<Image
-						src={user.avatar}
-						alt={`${user.name} avatar`}
-						width={48}
-						height={48}
-						className="h-12 w-12 rounded-full object-cover"
-					/>
-				) : (
-					<div className="bg-muted flex h-12 w-12 items-center justify-center rounded-full">
-						<span className="text-muted-foreground text-lg font-semibold">
-							{user.name.charAt(0).toUpperCase()}
-						</span>
-					</div>
-				)}
+				<div className="bg-muted flex h-12 w-12 items-center justify-center rounded-full">
+					<span className="text-muted-foreground text-lg font-semibold">
+						{displayName.charAt(0).toUpperCase()}
+					</span>
+				</div>
 
-				{/* User Info */}
 				<div className="flex-1 space-y-2">
 					<div>
-						<h3 className="text-lg font-semibold">{user.name}</h3>
-						<p className="text-muted-foreground text-sm">{user.email}</p>
+						<h3 className="text-lg font-semibold">{displayName}</h3>
+						<p className="text-muted-foreground text-sm">
+							{user.username} · {user.email}
+						</p>
 					</div>
 
-					{/* Badges */}
-					<div className="flex gap-2">
-						<Badge variant="outline">{getUserRoleDisplayName(user.role)}</Badge>
-						<Badge variant={user.status === "active" ? "success" : "warning"}>
-							{getUserStatusDisplayName(user.status)}
+					<div className="flex flex-wrap gap-2">
+						<Badge variant={user.is_active ? "success" : "warning"}>
+							{user.is_active ? "Activo" : "Inactivo"}
 						</Badge>
+						{user.is_staff ? <Badge variant="outline">Staff</Badge> : null}
+						{user.is_superuser ? <Badge variant="outline">Superusuario</Badge> : null}
 					</div>
 				</div>
 			</div>

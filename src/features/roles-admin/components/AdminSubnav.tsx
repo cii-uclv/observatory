@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { Database, KeyRound, Server, Shield, Users } from "lucide-react";
+import { Database, KeyRound, Server, Shield, UserPlus, Users } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -17,6 +17,11 @@ const ADMIN_TABS = [
 		href: "/panel/administracion/permisos",
 		label: "Permisos",
 		icon: KeyRound,
+	},
+	{
+		href: "/panel/administracion/asignaciones",
+		label: "Asignaciones",
+		icon: UserPlus,
 	},
 	{
 		href: "/panel/administracion/catalogos",

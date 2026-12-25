@@ -1,78 +1,83 @@
 /**
  * User Types
  *
- * All types related to users feature.
+ * Contrato real del backend de usuarios (GET/POST /api/users/ y
+ * GET/PATCH/DELETE /api/users/{id}/).
  */
 
-/**
- * User entity
- */
-export interface User {
-	id: string;
+import type { PaginatedResponse, UserRoleAssignment } from "@/types";
+
+export interface BackendUser {
+	user_id: number;
+	username: string;
 	email: string;
-	name: string;
-	role: UserRole;
-	status: UserStatus;
-	avatar?: string;
-	createdAt: Date;
-	updatedAt: Date;
+	first_name: string;
+	last_name: string;
+	phone: string | null;
+	birth_date: string | null;
+	address: string | null;
+	is_active: boolean;
+	is_staff: boolean;
+	is_superuser: boolean;
+	date_joined: string;
+	created_at: string;
+	updated_at: string | null;
+	last_login: string | null;
 }
 
-/**
- * User role enumeration
- */
-export enum UserRole {
-	ADMIN = "admin",
-	USER = "user",
-	MODERATOR = "moderator",
-}
+export type User = BackendUser;
 
-/**
- * User status enumeration
- */
-export enum UserStatus {
-	ACTIVE = "active",
-	INACTIVE = "inactive",
-	SUSPENDED = "suspended",
-	PENDING = "pending",
-}
+export type BackendUserPage = PaginatedResponse<BackendUser>;
 
-/**
- * User filters for listing
- */
+export type UserRoleAssignmentPage = PaginatedResponse<UserRoleAssignment>;
+
 export interface UserFilters {
 	search?: string;
-	role?: UserRole;
-	status?: UserStatus;
-	sortBy?: "name" | "email" | "createdAt";
-	sortOrder?: "asc" | "desc";
+	is_active?: boolean;
+	is_staff?: boolean;
+	is_superuser?: boolean;
+	include_inactive?: boolean;
+	page?: number;
+	page_size?: number;
 }
 
-/**
- * DTO for creating a new user
- */
+export interface UserRolesByUserFilters {
+	search?: string;
+	is_active?: boolean;
+	temporal_status?: "VIGENTE" | "VENCIDO" | "INACTIVO";
+	ordering?: "recent" | "role_priority";
+	page?: number;
+	page_size?: number;
+}
+
 export interface CreateUserDto {
+	username: string;
 	email: string;
-	name: string;
 	password: string;
-	role?: UserRole;
+	first_name: string;
+	last_name: string;
+	phone?: string | null;
+	birth_date?: string | null;
+	address?: string | null;
+	is_staff?: boolean;
+	is_superuser?: boolean;
+	is_active?: boolean;
 }
 
-/**
- * DTO for updating a user
- */
 export interface UpdateUserDto {
+	username?: string;
 	email?: string;
-	name?: string;
-	role?: UserRole;
-	status?: UserStatus;
-	avatar?: string;
+	password?: string;
+	first_name?: string;
+	last_name?: string;
+	phone?: string | null;
+	birth_date?: string | null;
+	address?: string | null;
+	is_staff?: boolean;
+	is_superuser?: boolean;
+	is_active?: boolean;
 }
 
-/**
- * DTO for updating user password
- */
 export interface UpdateUserPasswordDto {
-	currentPassword: string;
-	newPassword: string;
+	password: string;
 }

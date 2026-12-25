@@ -8,7 +8,7 @@ const STATUS = [
 
 export const Hero = () => {
 	return (
-		<section className="bg-background border-border relative overflow-hidden border-b">
+		<section className="bg-background border-border relative min-h-screen overflow-hidden border-b">
 			<div
 				className="grid-surface pointer-events-none absolute inset-0 opacity-70"
 				aria-hidden="true"

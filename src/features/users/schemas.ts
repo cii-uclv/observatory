@@ -1,141 +1,109 @@
 /**
  * User Validation Schemas
  *
- * Zod schemas for validating user-related data.
- * Used for form validation, API request validation, and type safety.
+ * Zod schemas aligned with the backend user contract.
  */
 
 import { z } from "zod";
 
-import { UserRole, UserStatus } from "./types";
+import type { CreateUserDto, UpdateUserDto, UserFilters } from "./types";
 
-/**
- * Email validation regex
- */
-const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const phoneRegex = /^\+?[0-9\s\-()]{7,20}$/;
 
-/**
- * Password validation rules:
- * - Minimum 8 characters
- * - At least one uppercase letter
- * - At least one lowercase letter
- * - At least one number
- * - At least one special character
- */
-const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+export const usernameSchema = z
+	.string()
+	.trim()
+	.min(3, "El usuario debe tener al menos 3 caracteres")
+	.max(50, "El usuario debe tener menos de 50 caracteres");
 
-/**
- * Schema for User ID
- */
-export const userIdSchema = z.string().uuid("Invalid user ID format");
-
-/**
- * Schema for User Role
- */
-export const userRoleSchema = z.enum([UserRole.ADMIN, UserRole.USER, UserRole.MODERATOR] as const, {
-	message: "Invalid user role",
-});
-
-/**
- * Schema for User Status
- */
-export const userStatusSchema = z.enum(
-	[UserStatus.ACTIVE, UserStatus.INACTIVE, UserStatus.SUSPENDED, UserStatus.PENDING] as const,
-	{
-		message: "Invalid user status",
-	}
-);
-
-/**
- * Schema for email validation
- */
 export const emailSchema = z
 	.string()
-	.min(1, "Email is required")
-	.email("Invalid email format")
-	.regex(emailRegex, "Invalid email format")
+	.trim()
 	.toLowerCase()
-	.trim();
+	.email("Correo electrónico inválido")
+	.max(254);
 
-/**
- * Schema for password validation
- */
 export const passwordSchema = z
 	.string()
-	.min(8, "Password must be at least 8 characters")
-	.regex(
-		passwordRegex,
-		"Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character"
-	);
+	.min(8, "La contraseña debe tener al menos 8 caracteres")
+	.max(128, "La contraseña debe tener menos de 128 caracteres");
 
-/**
- * Schema for user name
- */
-export const userNameSchema = z
+export const firstNameSchema = z.string().trim().min(1, "El nombre es obligatorio").max(128);
+
+export const lastNameSchema = z.string().trim().min(1, "El apellido es obligatorio").max(250);
+
+export const phoneSchema = z
 	.string()
-	.min(2, "Name must be at least 2 characters")
-	.max(100, "Name must be less than 100 characters")
-	.trim();
+	.trim()
+	.regex(phoneRegex, "Formato de teléfono inválido")
+	.or(z.literal(""))
+	.nullable()
+	.optional();
 
-/**
- * Schema for creating a new user
- */
+export const birthDateSchema = z
+	.string()
+	.regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida (YYYY-MM-DD)")
+	.nullable()
+	.optional();
+
 export const createUserSchema = z
 	.object({
+		username: usernameSchema,
 		email: emailSchema,
-		name: userNameSchema,
 		password: passwordSchema,
-		role: userRoleSchema.optional().default(UserRole.USER),
+		first_name: firstNameSchema,
+		last_name: lastNameSchema,
+		phone: phoneSchema,
+		birth_date: birthDateSchema,
+		address: z.string().trim().max(500).nullable().optional(),
+		is_staff: z.boolean().optional(),
+		is_superuser: z.boolean().optional(),
+		is_active: z.boolean().optional(),
 	})
 	.strict();
 
-/**
- * Schema for updating a user
- */
 export const updateUserSchema = z
 	.object({
+		username: usernameSchema.optional(),
 		email: emailSchema.optional(),
-		name: userNameSchema.optional(),
-		role: userRoleSchema.optional(),
-		status: userStatusSchema.optional(),
-		avatar: z.string().url("Invalid avatar URL").optional().or(z.literal("")),
+		password: passwordSchema.optional(),
+		first_name: firstNameSchema.optional(),
+		last_name: lastNameSchema.optional(),
+		phone: phoneSchema,
+		birth_date: birthDateSchema,
+		address: z.string().trim().max(500).nullable().optional(),
+		is_staff: z.boolean().optional(),
+		is_superuser: z.boolean().optional(),
+		is_active: z.boolean().optional(),
 	})
 	.strict()
 	.refine((data) => Object.keys(data).length > 0, {
-		message: "At least one field must be provided",
+		message: "Debe proporcionar al menos un campo",
 	});
 
-/**
- * Schema for updating user password
- */
 export const updateUserPasswordSchema = z
 	.object({
-		currentPassword: z.string().min(1, "Current password is required"),
-		newPassword: passwordSchema,
-	})
-	.strict()
-	.refine((data) => data.currentPassword !== data.newPassword, {
-		message: "New password must be different from current password",
-		path: ["newPassword"],
-	});
-
-/**
- * Schema for user filters
- */
-export const userFiltersSchema = z
-	.object({
-		search: z.string().min(1).optional(),
-		role: userRoleSchema.optional(),
-		status: userStatusSchema.optional(),
-		sortBy: z.enum(["name", "email", "createdAt"]).optional(),
-		sortOrder: z.enum(["asc", "desc"]).optional().default("asc"),
+		password: passwordSchema,
 	})
 	.strict();
 
-/**
- * Type inference from schemas
- */
+export const userFiltersSchema = z
+	.object({
+		search: z.string().min(1).optional(),
+		is_active: z.boolean().optional(),
+		is_staff: z.boolean().optional(),
+		is_superuser: z.boolean().optional(),
+		include_inactive: z.boolean().optional(),
+		page: z.number().int().positive().optional(),
+		page_size: z.number().int().positive().max(100).optional(),
+	})
+	.strict();
+
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
 export type UpdateUserPasswordInput = z.infer<typeof updateUserPasswordSchema>;
 export type UserFiltersInput = z.infer<typeof userFiltersSchema>;
+
+export type CreateUserDtoSchema = CreateUserDto;
+export type UpdateUserDtoSchema = UpdateUserDto;
+export type UserFiltersSchema = UserFilters;

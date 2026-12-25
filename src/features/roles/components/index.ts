@@ -1,7 +1,10 @@
 export { AccessNote } from "./AccessNote";
 export { CapabilityMatrix } from "./CapabilityMatrix";
+export { PermisosManager } from "./PermisosManager";
 export { RoleCard } from "./RoleCard";
+export { RolePermissionsPanel } from "./RolePermissionsPanel";
 export { RoleSection } from "./RoleSection";
 export { RolesHero } from "./RolesHero";
 export { RolesIndex } from "./RolesIndex";
+export { RolesManager } from "./RolesManager";
 export { WorkflowSection } from "./WorkflowSection";

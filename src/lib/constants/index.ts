@@ -9,6 +9,10 @@
  */
 export const API_ENDPOINTS = {
 	USERS: "/users",
+	USER_ROLES: "/user-roles",
+	USER_ROLE_PROFILES: "/user-roles/profiles",
+	ROLES: "/roles",
+	ROLE_PERMISOS: "/roles/permisos",
 	AUTH: {
 		LOGIN: "/auth/login",
 		REGISTER: "/auth/signup",

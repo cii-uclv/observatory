@@ -1,8 +1,5 @@
 /**
  * UserList Component
- *
- * Server Component that displays a list of users.
- * Fetches data on the server.
  */
 
 import { userService } from "../lib/userService";
@@ -10,7 +7,7 @@ import { userService } from "../lib/userService";
 import { UserCard } from "./UserCard";
 
 export async function UserList() {
-	const users = await userService.getUsers();
+	const { users } = await userService.getUsersPaginated({ page_size: 100 });
 
 	if (users.length === 0) {
 		return (
@@ -23,7 +20,7 @@ export async function UserList() {
 	return (
 		<div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
 			{users.map((user) => (
-				<UserCard key={user.id} user={user} />
+				<UserCard key={user.user_id} user={user} />
 			))}
 		</div>
 	);

@@ -1,0 +1,352 @@
+"use client";
+
+import { useState } from "react";
+
+import { Badge, Button, Card, Input, Select, Textarea } from "@/components/ui";
+
+import { useRoles } from "../hooks";
+import type { BackendRole } from "../types";
+
+import { RolePermissionsPanel } from "./RolePermissionsPanel";
+
+const PAGE_SIZE = 10;
+
+export function RolesManager() {
+	const [search, setSearch] = useState("");
+	const [activeFilter, setActiveFilter] = useState<"" | "true" | "false">("");
+	const [assignableFilter, setAssignableFilter] = useState<"" | "true" | "false">("");
+	const [includeInactive, setIncludeInactive] = useState(false);
+	const [page, setPage] = useState(1);
+	const [editing, setEditing] = useState<BackendRole | null>(null);
+	const [permissionsRole, setPermissionsRole] = useState<BackendRole | null>(null);
+	const [error, setError] = useState<string | null>(null);
+	const [form, setForm] = useState({
+		code: "",
+		full_name: "",
+		description: "",
+		is_active: true,
+		is_assignable: true,
+		display_order: 0,
+	});
+
+	const {
+		roles,
+		page: pagination,
+		isLoading,
+		isError,
+		createRole,
+		createRolePending,
+		updateRole,
+		updateRolePending,
+		deleteRole,
+		deleteRolePending,
+	} = useRoles({
+		search: search.trim() || undefined,
+		is_active: activeFilter === "" ? undefined : activeFilter === "true",
+		is_assignable: assignableFilter === "" ? undefined : assignableFilter === "true",
+		include_inactive: includeInactive || undefined,
+		page,
+		page_size: PAGE_SIZE,
+	});
+
+	function resetForm() {
+		setEditing(null);
+		setForm({
+			code: "",
+			full_name: "",
+			description: "",
+			is_active: true,
+			is_assignable: true,
+			display_order: 0,
+		});
+		setError(null);
+	}
+
+	function startEdit(role: BackendRole) {
+		setEditing(role);
+		setForm({
+			code: role.code,
+			full_name: role.full_name,
+			description: role.description ?? "",
+			is_active: role.is_active,
+			is_assignable: role.is_assignable,
+			display_order: role.display_order,
+		});
+		setError(null);
+	}
+
+	async function handleSubmit(e: React.FormEvent) {
+		e.preventDefault();
+		setError(null);
+		const code = form.code.trim().toUpperCase();
+		if (!/^[A-Z]{3}-[A-Z]$/.test(code)) {
+			setError("El código debe tener formato XXX-X (ej. ADM-S).");
+			return;
+		}
+		if (!form.full_name.trim()) {
+			setError("El nombre completo es obligatorio.");
+			return;
+		}
+		const payload = {
+			code,
+			full_name: form.full_name.trim(),
+			description: form.description.trim() || null,
+			is_active: form.is_active,
+			is_assignable: form.is_assignable,
+			display_order: Number(form.display_order) || 0,
+		};
+		try {
+			if (editing) {
+				await updateRole({ id: editing.role_id, data: payload });
+			} else {
+				await createRole(payload);
+			}
+			resetForm();
+		} catch (err) {
+			setError(err instanceof Error ? err.message : "No se pudo guardar el rol.");
+		}
+	}
+
+	async function handleDelete(roleId: number) {
+		setError(null);
+		try {
+			await deleteRole(roleId);
+			if (permissionsRole?.role_id === roleId) setPermissionsRole(null);
+		} catch (err) {
+			setError(err instanceof Error ? err.message : "No se pudo eliminar el rol.");
+		}
+	}
+
+	return (
+		<div className="space-y-5">
+			<Card className="p-5">
+				<h2 className="mb-4 text-lg font-semibold">
+					{editing ? `Editar rol ${editing.code}` : "Nuevo rol"}
+				</h2>
+				<form onSubmit={handleSubmit} className="space-y-3">
+					<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+						<div>
+							<label className="mb-2 block text-sm font-medium">Código</label>
+							<Input
+								value={form.code}
+								onChange={(e) => setForm((p) => ({ ...p, code: e.target.value }))}
+								placeholder="ADM-S"
+							/>
+						</div>
+						<div>
+							<label className="mb-2 block text-sm font-medium">Nombre completo</label>
+							<Input
+								value={form.full_name}
+								onChange={(e) => setForm((p) => ({ ...p, full_name: e.target.value }))}
+							/>
+						</div>
+						<div>
+							<label className="mb-2 block text-sm font-medium">Descripción</label>
+							<Textarea
+								value={form.description}
+								onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
+								rows={2}
+							/>
+						</div>
+						<div>
+							<label className="mb-2 block text-sm font-medium">Orden</label>
+							<Input
+								type="number"
+								min={0}
+								value={form.display_order}
+								onChange={(e) =>
+									setForm((p) => ({
+										...p,
+										display_order: Number(e.target.value),
+									}))
+								}
+							/>
+						</div>
+					</div>
+					<div className="flex flex-wrap gap-4">
+						<label className="flex items-center gap-2 text-sm">
+							<input
+								type="checkbox"
+								checked={form.is_active}
+								onChange={(e) => setForm((p) => ({ ...p, is_active: e.target.checked }))}
+							/>
+							Activo
+						</label>
+						<label className="flex items-center gap-2 text-sm">
+							<input
+								type="checkbox"
+								checked={form.is_assignable}
+								onChange={(e) => setForm((p) => ({ ...p, is_assignable: e.target.checked }))}
+							/>
+							Asignable
+						</label>
+					</div>
+					{error && (
+						<p className="text-destructive text-sm" role="alert">
+							{error}
+						</p>
+					)}
+					<div className="flex gap-2">
+						<Button type="submit" size="sm" disabled={createRolePending || updateRolePending}>
+							{editing ? "Actualizar" : "Crear"}
+						</Button>
+						{editing && (
+							<Button type="button" size="sm" variant="outline" onClick={resetForm}>
+								Cancelar
+							</Button>
+						)}
+					</div>
+				</form>
+			</Card>
+
+			<Card className="p-5">
+				<div className="mb-4 flex flex-wrap items-center gap-2">
+					<Input
+						className="max-w-xs"
+						placeholder="Buscar por código o nombre…"
+						value={search}
+						onChange={(e) => {
+							setSearch(e.target.value);
+							setPage(1);
+						}}
+					/>
+					<Select
+						className="w-40"
+						value={activeFilter}
+						onChange={(e) => {
+							setActiveFilter(e.target.value as "" | "true" | "false");
+							setPage(1);
+						}}
+					>
+						<option value="">Estado: todos</option>
+						<option value="true">Activos</option>
+						<option value="false">Inactivos</option>
+					</Select>
+					<Select
+						className="w-44"
+						value={assignableFilter}
+						onChange={(e) => {
+							setAssignableFilter(e.target.value as "" | "true" | "false");
+							setPage(1);
+						}}
+					>
+						<option value="">Asignable: todos</option>
+						<option value="true">Asignables</option>
+						<option value="false">No asignables</option>
+					</Select>
+					<label className="flex items-center gap-2 text-sm">
+						<input
+							type="checkbox"
+							checked={includeInactive}
+							onChange={(e) => {
+								setIncludeInactive(e.target.checked);
+								setPage(1);
+							}}
+						/>
+						Incluir inactivos
+					</label>
+				</div>
+
+				{isLoading && <p className="text-muted-foreground text-sm">Cargando roles…</p>}
+				{isError && (
+					<p className="text-destructive text-sm" role="alert">
+						No se pudieron cargar los roles.
+					</p>
+				)}
+
+				<div className="overflow-x-auto">
+					<table className="w-full text-sm">
+						<thead>
+							<tr className="text-muted-foreground border-b text-left">
+								<th className="pb-3">Orden</th>
+								<th className="pb-3">Código</th>
+								<th className="pb-3">Nombre</th>
+								<th className="pb-3">Estado</th>
+								<th className="pb-3">Asignable</th>
+								<th className="pb-3 text-right">Acciones</th>
+							</tr>
+						</thead>
+						<tbody>
+							{roles.map((role) => (
+								<tr key={role.role_id} className="border-b">
+									<td className="py-3">{role.display_order}</td>
+									<td className="py-3 font-mono text-xs">{role.code}</td>
+									<td className="py-3">
+										<div className="font-medium">{role.full_name}</div>
+										{role.description && (
+											<div className="text-muted-foreground text-xs">{role.description}</div>
+										)}
+									</td>
+									<td className="py-3">
+										<Badge variant={role.is_active ? "success" : "warning"}>
+											{role.is_active ? "Activo" : "Inactivo"}
+										</Badge>
+									</td>
+									<td className="py-3">{role.is_assignable ? "Sí" : "No"}</td>
+									<td className="py-3 text-right">
+										<div className="flex justify-end gap-2">
+											<Button size="sm" variant="outline" onClick={() => setPermissionsRole(role)}>
+												Permisos
+											</Button>
+											<Button size="sm" variant="outline" onClick={() => startEdit(role)}>
+												Editar
+											</Button>
+											<Button
+												size="sm"
+												variant="destructive"
+												disabled={deleteRolePending}
+												onClick={() => void handleDelete(role.role_id)}
+											>
+												Eliminar
+											</Button>
+										</div>
+									</td>
+								</tr>
+							))}
+							{roles.length === 0 && !isLoading && (
+								<tr>
+									<td colSpan={6} className="text-muted-foreground py-8 text-center">
+										No se encontraron roles
+									</td>
+								</tr>
+							)}
+						</tbody>
+					</table>
+				</div>
+
+				{pagination && (
+					<div className="text-muted-foreground mt-4 flex items-center justify-between text-sm">
+						<span>
+							{pagination.count} resultados — página {pagination.current_page} de{" "}
+							{Math.max(pagination.total_pages, 1)}
+						</span>
+						<div className="flex gap-2">
+							<Button
+								size="sm"
+								disabled={page <= 1}
+								onClick={() => setPage((p) => Math.max(1, p - 1))}
+							>
+								Anterior
+							</Button>
+							<Button
+								size="sm"
+								disabled={page >= pagination.total_pages}
+								onClick={() => setPage((p) => p + 1)}
+							>
+								Siguiente
+							</Button>
+						</div>
+					</div>
+				)}
+			</Card>
+
+			{permissionsRole && (
+				<RolePermissionsPanel
+					key={permissionsRole.role_id}
+					roleId={permissionsRole.role_id}
+					roleLabel={`${permissionsRole.code} — ${permissionsRole.full_name}`}
+				/>
+			)}
+		</div>
+	);
+}

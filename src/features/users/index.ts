@@ -16,18 +16,22 @@ export {
 	useUpdateUser,
 	useUpdateUserPassword,
 	useUser,
+	useUserRoles,
 	useUsers,
 } from "./hooks/useUsers";
 
 // Types
 export type {
+	BackendUser,
+	BackendUserPage,
 	CreateUserDto,
 	UpdateUserDto,
 	UpdateUserPasswordDto,
 	User,
 	UserFilters,
+	UserRoleAssignmentPage,
+	UserRolesByUserFilters,
 } from "./types";
-export { UserRole, UserStatus } from "./types";
 
 // Schemas
 export {
@@ -41,16 +45,8 @@ export {
 	userFiltersSchema,
 } from "./schemas";
 
-// Services (usually not exported, but available if needed)
+// Services
 export { userService } from "./lib/userService";
 
 // Utils
-export {
-	applyUserFilters,
-	getUserRoleDisplayName,
-	getUserStatusDisplayName,
-	hasAnyRole,
-	hasRole,
-	isUserActive,
-	sortUsers,
-} from "./lib/userUtils";
+export { applyUserFilters, getUserDisplayName, isUserActive, sortUsers } from "./lib/userUtils";
