@@ -57,50 +57,54 @@ const modules = [
 
 export const ModuleGrid = () => {
 	return (
-		<section className="bg-background-alt flex grow flex-col py-16" id="modulos">
-			<div className="mx-auto flex w-full max-w-7xl flex-col px-6">
-				<div className="flex flex-col gap-3 pb-12 text-center md:text-left">
-					<h2 className="border-primary text-foreground border-l-4 pl-4 text-3xl font-bold md:text-4xl">
-						Módulos Estratégicos y Operativos
-					</h2>
-					<p className="text-muted-foreground max-w-2xl">
-						Acceda de forma segura a las herramientas de análisis, monitoreo y gestión del sector
-						minero-energético nacional.
-					</p>
+		<section className="bg-background border-border border-b py-20" id="modulos">
+			<div className="mx-auto max-w-7xl px-6">
+				<div className="border-border grid gap-6 border-b pb-10 md:grid-cols-[auto_1fr] md:items-end">
+					<p className="section-index">01 / Módulos</p>
+					<div className="max-w-3xl">
+						<h2 className="font-display text-foreground text-3xl font-bold tracking-[-0.03em] md:text-4xl">
+							Módulos estratégicos y operativos
+						</h2>
+						<p className="text-muted-foreground mt-4 max-w-2xl text-base leading-relaxed">
+							Acceda de forma segura a las herramientas de análisis, monitoreo y gestión del sector
+							minero-energético nacional.
+						</p>
+					</div>
 				</div>
 
-				<div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+				<div className="border-border bg-border mt-10 grid grid-cols-1 gap-px border sm:grid-cols-2 xl:grid-cols-4">
 					{modules.map((item, index) => (
 						<Link
-							key={index}
+							key={item.title}
 							href="/"
-							className={`group bg-card flex flex-col gap-5 rounded-lg border p-8 transition-all hover:-translate-y-1 hover:shadow-xl ${
-								item.isUrgent
-									? "hover:border-primary/40 border-destructive/20 bg-destructive/5"
-									: "hover:border-primary/20 border-border hover:bg-muted"
+							className={`group bg-card hover:bg-surface-2 relative flex flex-col p-6 transition-colors ${
+								item.isUrgent ? "bg-signal-soft/30" : ""
 							}`}
 						>
-							<div
-								className={`flex h-14 w-14 items-center justify-center rounded-lg shadow-sm transition-all ${
-									item.isUrgent
-										? "bg-primary text-white"
-										: "bg-card text-primary group-hover:bg-primary group-hover:text-white"
-								}`}
+							<div className="mb-8 flex items-start justify-between gap-4">
+								<span className="section-index">{String(index + 1).padStart(2, "0")}</span>
+								<span
+									className={`flex h-10 w-10 items-center justify-center rounded-md border transition-colors ${
+										item.isUrgent
+											? "border-primary/40 bg-primary text-primary-foreground"
+											: "border-border bg-surface-1 text-primary group-hover:border-primary/40"
+									}`}
+								>
+									<item.icon className="size-4" aria-hidden="true" />
+								</span>
+							</div>
+							<h3
+								className={`text-lg font-semibold tracking-tight ${item.isUrgent ? "text-primary" : "text-foreground"}`}
 							>
-								<item.icon className="text-3xl" />
-							</div>
-							<div>
-								<h3
-									className={`mb-2 text-xl font-bold ${item.isUrgent ? "text-destructive" : "text-foreground"}`}
-								>
-									{item.title}
-								</h3>
-								<p
-									className={`text-sm leading-relaxed ${item.isUrgent ? "text-destructive-foreground/70" : "text-muted-foreground"}`}
-								>
-									{item.description}
-								</p>
-							</div>
+								{item.title}
+							</h3>
+							<p className="text-muted-foreground mt-3 text-sm leading-relaxed">
+								{item.description}
+							</p>
+							<span
+								className="bg-primary mt-6 h-px w-8 origin-left scale-x-40 transition-transform duration-200 group-hover:scale-x-100"
+								aria-hidden="true"
+							/>
 						</Link>
 					))}
 				</div>

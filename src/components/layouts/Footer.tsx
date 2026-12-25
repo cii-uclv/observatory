@@ -9,49 +9,51 @@ import {
 
 import Logo from "./Logo";
 
-// Title component for footer sections
-function TitleText({ title }: { title: string }) {
-	return <h3 className="mb-6 text-lg font-semibold">{title}</h3>;
+function FooterTitle({ title, index }: { title: string; index: string }) {
+	return (
+		<div className="mb-5 flex items-center gap-3">
+			<span className="text-primary font-mono text-[0.62rem] tracking-[0.16em]">{index}</span>
+			<h3 className="text-foreground font-mono text-[0.68rem] font-medium tracking-[0.16em] uppercase">
+				{title}
+			</h3>
+		</div>
+	);
 }
 
 export function Footer() {
 	return (
-		<footer className="bg-foreground text-background">
-			{/* Main Footer Content */}
-			<div className="mx-auto max-w-7xl px-6 py-16">
-				<div className="mb-12 grid grid-cols-1 gap-12 sm:grid-cols-2 md:grid-cols-4">
-					{/* Logo and Description */}
-					<section aria-label="Información institucional" className="flex flex-col">
-						<div className="mb-4 flex items-center gap-3">
-							<Logo width={50} height={50} />
-						</div>
-						<p className="text-sm leading-relaxed">{FOOTER_INFO.description}</p>
-						<div className="mt-4 flex gap-4">
-							{/* Shared links */}
+		<footer className="border-border bg-surface-dark border-t">
+			<div className="mx-auto max-w-7xl px-6 py-14">
+				<div className="grid grid-cols-1 gap-10 border-b border-white/10 pb-10 md:grid-cols-2 xl:grid-cols-[1.1fr_0.7fr_0.7fr_0.9fr]">
+					<section aria-label="Información institucional" className="flex flex-col gap-5">
+						<Logo tone="inverse" />
+						<p className="max-w-sm text-sm leading-relaxed text-neutral-400">
+							{FOOTER_INFO.description}
+						</p>
+						<div className="flex items-center gap-2">
 							{FOOTER_INFO.shared_link.map((link, index) => (
 								<a
 									key={index}
 									href={link.href}
 									target="_blank"
 									rel="noopener noreferrer"
-									className="hover:bg-background/20 cursor-pointer rounded-lg p-2 transition"
+									className="hover:border-primary/50 inline-flex h-9 w-9 items-center justify-center rounded-md border border-white/10 text-neutral-400 transition-colors hover:text-white"
 								>
-									<link.icon size={18} />
+									<link.icon size={16} aria-hidden="true" />
+									<span className="sr-only">Enlace externo</span>
 								</a>
 							))}
 						</div>
 					</section>
 
-					{/* Modules */}
 					<nav aria-label="Módulos principales">
-						<TitleText title={FOOTER_INFO.modules_title} />
-						<ul className="space-y-3">
-							{/* Modules links */}
+						<FooterTitle title={FOOTER_INFO.modules_title} index="01" />
+						<ul className="space-y-2.5">
 							{NAVIGATION_MODULES.map((item) => (
 								<li key={item.href}>
 									<Link
 										href={item.href}
-										className="text-background/60 hover:text-background text-sm transition"
+										className="text-sm text-neutral-400 transition-colors hover:text-white"
 									>
 										{item.label}
 									</Link>
@@ -60,16 +62,14 @@ export function Footer() {
 						</ul>
 					</nav>
 
-					{/* Security */}
 					<nav aria-label="Enlaces legales y seguridad">
-						<TitleText title={FOOTER_INFO.security_title} />
-						<ul className="space-y-3">
-							{/* Security links */}
+						<FooterTitle title={FOOTER_INFO.security_title} index="02" />
+						<ul className="space-y-2.5">
 							{NAVIGATION_SECURITY.map((item) => (
 								<li key={item.href}>
 									<Link
 										href={item.href}
-										className="text-background/60 hover:text-background text-sm transition"
+										className="text-sm text-neutral-400 transition-colors hover:text-white"
 									>
 										{item.label}
 									</Link>
@@ -78,33 +78,40 @@ export function Footer() {
 						</ul>
 					</nav>
 
-					{/* Location */}
 					<section aria-label="Información de contacto">
-						<TitleText title={FOOTER_INFO.contact_title} />
-						<address className="flex flex-col gap-2 not-italic">
-							{/* Contact info */}
+						<FooterTitle title={FOOTER_INFO.contact_title} index="03" />
+						<address className="flex flex-col gap-4 not-italic">
 							{FOOTER_INFO.contact_items.map((item, index) => (
 								<div key={index} className="flex gap-3">
-									<item.icon size={20} className="text-chart-1 mt-1 shrink-0" />
-									<p className="text-background text-sm leading-relaxed">{item.text}</p>
+									<span className="border-primary/30 bg-primary/10 text-primary mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border">
+										<item.icon size={14} aria-hidden="true" />
+									</span>
+									<p className="text-sm leading-relaxed text-neutral-400">{item.text}</p>
 								</div>
 							))}
 						</address>
 					</section>
 				</div>
-			</div>
 
-			{/* Bottom Footer */}
-			<div className="border-background/40 border-t">
-				<div className="mx-auto flex max-w-7xl flex-col items-center justify-between px-6 py-6 md:flex-row">
-					<p className="text-background/60 text-xs">{FOOTER_INFO.copyrigtht_text}</p>
-					<nav aria-label="Enlaces secundarios" className="mt-4 flex gap-6 md:mt-0">
-						{/* Footer legal links */}
+				<div className="flex flex-col gap-4 pt-6 md:flex-row md:items-center md:justify-between">
+					<div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+						<span className="inline-flex items-center gap-2 font-mono text-[0.62rem] tracking-[0.14em] text-neutral-500 uppercase">
+							<span
+								className="bg-primary inline-block h-1.5 w-1.5 rounded-full"
+								aria-hidden="true"
+							/>
+							Sistema en línea
+						</span>
+						<p className="font-mono text-[0.62rem] tracking-[0.08em] text-neutral-500 uppercase">
+							{FOOTER_INFO.copyrigtht_text}
+						</p>
+					</div>
+					<nav aria-label="Enlaces secundarios" className="flex flex-wrap gap-x-5 gap-y-2">
 						{NAVIGATION_FOOTER_LEGAL.map((item) => (
 							<Link
 								key={item.href}
 								href={item.href}
-								className="text-background/60 hover:text-background text-xs uppercase transition"
+								className="font-mono text-[0.62rem] tracking-[0.1em] text-neutral-500 uppercase transition-colors hover:text-neutral-200"
 							>
 								{item.label}
 							</Link>

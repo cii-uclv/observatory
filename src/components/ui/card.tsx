@@ -4,14 +4,15 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
-const cardVariants = cva("rounded-lg border bg-card text-card-foreground transition-shadow", {
+const cardVariants = cva("rounded-lg border border-border bg-card text-card-foreground", {
 	variants: {
 		variant: {
-			default: "shadow-sm",
-			elevated: "shadow-lg",
-			outlined: "shadow-none",
+			default: "shadow-none",
+			elevated: "shadow-sm",
+			outlined: "shadow-none bg-transparent",
 			interactive:
-				"shadow-sm hover:shadow-md cursor-pointer transition-all hover:border-primary/50",
+				"cursor-pointer transition-[border-color,background-color] duration-150 hover:border-primary/40 hover:bg-accent/30",
+			panel: "bg-surface-1 shadow-none",
 		},
 		padding: {
 			none: "",
