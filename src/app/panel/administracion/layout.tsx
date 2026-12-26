@@ -2,8 +2,9 @@
 
 import type { ReactNode } from "react";
 
-import { AdminSubnav } from "@/features/roles-admin";
 import { PageHeader, RoleBadge, useEffectiveRole } from "@/features/workspace";
+
+import { AdminSubnav } from "./AdminSubnav";
 
 export default function AdministracionLayout({ children }: { children: ReactNode }) {
 	const { effectiveRole } = useEffectiveRole();
@@ -12,7 +13,7 @@ export default function AdministracionLayout({ children }: { children: ReactNode
 		<div className="space-y-6">
 			<PageHeader
 				title="Administración"
-				description="Gestiona roles, permisos atómicos, asignaciones y configuración del Observatorio."
+				description="Gestiona roles, permisos, asignaciones y usuarios del Observatorio."
 				meta={
 					<>
 						<span>Rol activo:</span>

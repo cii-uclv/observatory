@@ -1,7 +1,6 @@
 import { Check, Minus } from "lucide-react";
 
 import { Badge } from "@/components/ui";
-import { InvERequestCta } from "@/features/auth/components/InvERequestCta";
 import { cn } from "@/lib/utils";
 
 import type { RoleAccessLevel, SystemRole } from "../types";
@@ -56,14 +55,7 @@ export function RoleCard({ role }: RoleCardProps) {
 					<Badge variant={ACCESS_BADGE_VARIANT[role.access]} size="sm">
 						{role.accessLabel}
 					</Badge>
-					{role.requestable && (
-						<Badge variant="outline" size="sm">
-							Solicitable desde USR-P
-						</Badge>
-					)}
 				</div>
-
-				{role.requestable && <InvERequestCta />}
 			</div>
 
 			<div className="grid gap-6 sm:grid-cols-2">

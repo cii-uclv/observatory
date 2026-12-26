@@ -1,7 +1,3 @@
-import Link from "next/link";
-
-import { ArrowRight } from "lucide-react";
-
 const FACTS = [
 	{ label: "Misión", value: "Visión integral del panorama minero-energético." },
 	{ label: "Alcance", value: "Recopilación, análisis y difusión técnica." },
@@ -34,21 +30,6 @@ export const AboutSection = () => {
 							nación, facilitando el monitoreo de recursos, la planificación prospectiva y el
 							soporte científico-tecnológico al Ministerio de Energía y Minas.
 						</p>
-						<div className="mt-8 flex flex-wrap gap-3">
-							<Link
-								href="/about"
-								className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-10 items-center gap-2 rounded-md px-4 text-sm font-medium transition-colors"
-							>
-								Leer más
-								<ArrowRight className="size-4" aria-hidden="true" />
-							</Link>
-							<Link
-								href="/contact"
-								className="border-border text-foreground hover:border-primary/50 hover:bg-accent inline-flex h-10 items-center rounded-md border px-4 text-sm font-medium transition-colors"
-							>
-								Contactar
-							</Link>
-						</div>
 					</div>
 				</div>
 

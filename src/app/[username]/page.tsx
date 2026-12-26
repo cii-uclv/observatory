@@ -1,4 +1,3 @@
-import { ExternalResearcherInviteSection } from "@/features/auth/components/ExternalResearcherInviteSection";
 import { ProfileCard } from "@/features/auth/components/ProfileCard";
 
 interface PerfilPageProps {
@@ -19,7 +18,6 @@ export default async function PerfilPage({ params }: PerfilPageProps) {
 				</div>
 
 				<ProfileCard username={username} />
-				<ExternalResearcherInviteSection />
 			</div>
 		</div>
 	);

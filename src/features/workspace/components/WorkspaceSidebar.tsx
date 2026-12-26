@@ -1,70 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 
-import { ShieldAlert, X } from "lucide-react";
+import { X } from "lucide-react";
 
 import Logo from "@/components/layouts/Logo";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 import { getNavigationForRole } from "../const/navigation";
-import { getPermissionsForRole, useEffectivePermissions } from "../hooks/useEffectivePermissions";
 import { useEffectiveRole } from "../hooks/useEffectiveRole";
-import { isRouteAllowed } from "../lib/route-access";
-import type { WorkspaceNavItem, WorkspaceRole } from "../types";
+import type { WorkspaceNavItem } from "../types";
 
-import { DemoModeBadge } from "./DemoModeBadge";
 import { NavIcon } from "./NavIcon";
-import { ResetDemoDataButton } from "./ResetDemoDataButton";
-import { TestRoleSelector } from "./TestRoleSelector";
 
 interface WorkspaceSidebarProps {
 	open: boolean;
 	onClose: () => void;
 }
 
-function isItemActive(item: WorkspaceNavItem, pathname: string, search: string): boolean {
-	const [hrefPath, hrefQuery] = item.href.split("?");
-	const pathMatches =
-		hrefPath === "/panel"
-			? pathname === "/panel"
-			: pathname === hrefPath || pathname.startsWith(`${hrefPath}/`);
-
-	if (!pathMatches) {
-		return false;
-	}
-
-	if (hrefQuery?.includes("tipo=ranking")) {
-		return search.includes("tipo=ranking");
-	}
-
-	if (hrefPath === "/panel/tendencias") {
-		return !search.includes("tipo=ranking");
-	}
-
-	return true;
+function isItemActive(item: WorkspaceNavItem, pathname: string): boolean {
+	const [hrefPath] = item.href.split("?");
+	return hrefPath === "/panel"
+		? pathname === "/panel"
+		: pathname === hrefPath || pathname.startsWith(`${hrefPath}/`);
 }
 
 export function WorkspaceSidebar({ open, onClose }: WorkspaceSidebarProps) {
 	const pathname = usePathname();
-	const searchParams = useSearchParams();
-	const search = searchParams.toString();
-	const router = useRouter();
-	const { effectiveRole, isDemo, isReadOnly, setEffectiveRole } = useEffectiveRole();
-	const { permissionSet } = useEffectivePermissions();
-
-	const groups = getNavigationForRole(effectiveRole, permissionSet);
-
-	function handleRoleChange(next: WorkspaceRole) {
-		const allowed = isRouteAllowed(pathname, next, getPermissionsForRole(next));
-		setEffectiveRole(next);
-		onClose();
-		if (!allowed) {
-			router.replace("/panel?aviso=rol");
-		}
-	}
+	const { effectiveRole } = useEffectiveRole();
+	const groups = getNavigationForRole(effectiveRole);
 
 	return (
 		<>
@@ -103,7 +68,7 @@ export function WorkspaceSidebar({ open, onClose }: WorkspaceSidebarProps) {
 							</p>
 							<ul className="space-y-0.5">
 								{group.items.map((item) => {
-									const active = isItemActive(item, pathname, search);
+									const active = isItemActive(item, pathname);
 									return (
 										<li key={item.id}>
 											<Link
@@ -127,32 +92,6 @@ export function WorkspaceSidebar({ open, onClose }: WorkspaceSidebarProps) {
 						</div>
 					))}
 				</nav>
-
-				<div className="border-t p-3">
-					{isReadOnly && (
-						<Alert variant="warning" className="mb-3 p-2" icon={<ShieldAlert className="size-4" />}>
-							<AlertTitle className="text-xs">Solo lectura</AlertTitle>
-							<AlertDescription className="text-xs">
-								El rol del sistema no ejecuta acciones.
-							</AlertDescription>
-						</Alert>
-					)}
-
-					{isDemo ? (
-						<div className="space-y-2">
-							<div className="flex items-center justify-between px-1">
-								<span className="text-muted-foreground text-xs font-semibold">Modo prueba</span>
-							</div>
-							<TestRoleSelector role={effectiveRole} onChange={handleRoleChange} />
-							<DemoModeBadge role={effectiveRole} />
-							<ResetDemoDataButton />
-						</div>
-					) : (
-						<p className="text-muted-foreground px-1 text-xs">
-							El selector de rol de prueba solo está disponible en modo demostración.
-						</p>
-					)}
-				</div>
 			</aside>
 		</>
 	);

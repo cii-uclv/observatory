@@ -1,11 +1,3 @@
-import { Search } from "lucide-react";
-
-const STATUS = [
-	{ label: "SEN", value: "Monitoreo activo", tone: "text-success" },
-	{ label: "Fuentes", value: "Registro en línea", tone: "text-data" },
-	{ label: "Cobertura", value: "Nacional", tone: "text-foreground" },
-];
-
 export const Hero = () => {
 	return (
 		<section className="bg-background border-border relative min-h-screen overflow-hidden border-b">
@@ -32,27 +24,6 @@ export const Hero = () => {
 						Información en tiempo real para la toma de decisiones.
 					</p>
 
-					<div className="mt-10 max-w-xl">
-						<label
-							htmlFor="hero-search"
-							className="text-muted-foreground mb-2 block font-mono text-[0.66rem] tracking-[0.16em] uppercase"
-						>
-							Buscador inteligente
-						</label>
-						<div className="group relative">
-							<Search
-								className="text-muted-foreground group-focus-within:text-primary absolute top-1/2 left-4 size-4 -translate-y-1/2 transition-colors"
-								aria-hidden="true"
-							/>
-							<input
-								id="hero-search"
-								type="search"
-								className="border-input bg-surface-1 text-foreground placeholder:text-muted-foreground/80 focus:border-primary/60 focus:ring-ring/25 h-12 w-full rounded-md border pr-4 pl-11 text-sm transition-[border-color,box-shadow] outline-none focus:ring-2"
-								placeholder="Recursos, indicadores, boletines..."
-							/>
-						</div>
-					</div>
-
 					<div className="border-border mt-10 flex flex-wrap items-center gap-6 border-t pt-6">
 						<div>
 							<p className="text-muted-foreground font-mono text-[0.62rem] tracking-[0.14em] uppercase">
@@ -71,44 +42,6 @@ export const Hero = () => {
 								Datos públicos y módulos por rol
 							</p>
 						</div>
-					</div>
-				</div>
-
-				<div className="data-panel rounded-lg p-5 sm:p-6">
-					<div className="border-border flex items-center justify-between gap-4 border-b pb-4">
-						<div>
-							<p className="text-muted-foreground font-mono text-[0.62rem] tracking-[0.16em] uppercase">
-								Estado del sistema
-							</p>
-							<p className="text-foreground mt-2 text-sm font-medium">Panel de observación</p>
-						</div>
-						<span className="border-primary/30 bg-primary/10 text-primary inline-flex items-center gap-2 rounded-md border px-2.5 py-1 font-mono text-[0.62rem] tracking-[0.12em] uppercase">
-							<span
-								className="bg-primary inline-block h-1.5 w-1.5 rounded-full motion-safe:animate-pulse"
-								aria-hidden="true"
-							/>
-							En vivo
-						</span>
-					</div>
-
-					<dl className="bg-border mt-4 grid gap-px">
-						{STATUS.map((item) => (
-							<div key={item.label} className="bg-card grid grid-cols-[5.5rem_1fr] gap-4 px-4 py-3">
-								<dt className="text-muted-foreground font-mono text-[0.66rem] tracking-[0.12em] uppercase">
-									{item.label}
-								</dt>
-								<dd className={`text-sm font-medium ${item.tone}`}>{item.value}</dd>
-							</div>
-						))}
-					</dl>
-
-					<div className="border-border mt-4 border-t pt-4">
-						<p className="text-muted-foreground font-mono text-[0.62rem] tracking-[0.14em] uppercase">
-							Fuente
-						</p>
-						<p className="text-foreground mt-2 text-sm leading-relaxed">
-							Observatorio Cubano de Energía y Minas · MINEM
-						</p>
 					</div>
 				</div>
 			</div>

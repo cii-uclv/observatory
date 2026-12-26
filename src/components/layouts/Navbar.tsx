@@ -181,7 +181,7 @@ export function Navbar() {
 											</DropdownMenuItem>
 											{isAdmin && (
 												<DropdownMenuItem asChild>
-													<Link href="/users">
+													<Link href="/panel/administracion/usuarios">
 														<ShieldCheck className="mr-2 size-4" aria-hidden="true" />
 														Usuarios
 													</Link>
@@ -310,7 +310,7 @@ export function Navbar() {
 								</Link>
 								{isAdmin && (
 									<Link
-										href="/users"
+										href="/panel/administracion/usuarios"
 										onClick={closeMenu}
 										className="text-muted-foreground hover:text-foreground text-sm"
 									>

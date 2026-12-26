@@ -1,11 +1,6 @@
 import Link from "next/link";
 
-import {
-	FOOTER_INFO,
-	NAVIGATION_FOOTER_LEGAL,
-	NAVIGATION_MODULES,
-	NAVIGATION_SECURITY,
-} from "@/const";
+import { FOOTER_INFO, NAVIGATION_FOOTER } from "@/const";
 
 import Logo from "./Logo";
 
@@ -24,16 +19,16 @@ export function Footer() {
 	return (
 		<footer className="border-border bg-surface-dark border-t">
 			<div className="mx-auto max-w-7xl px-6 py-14">
-				<div className="grid grid-cols-1 gap-10 border-b border-white/10 pb-10 md:grid-cols-2 xl:grid-cols-[1.1fr_0.7fr_0.7fr_0.9fr]">
+				<div className="grid grid-cols-1 gap-10 border-b border-white/10 pb-10 md:grid-cols-2 xl:grid-cols-[1.1fr_0.7fr_0.9fr]">
 					<section aria-label="Información institucional" className="flex flex-col gap-5">
 						<Logo tone="inverse" />
 						<p className="max-w-sm text-sm leading-relaxed text-neutral-400">
 							{FOOTER_INFO.description}
 						</p>
 						<div className="flex items-center gap-2">
-							{FOOTER_INFO.shared_link.map((link, index) => (
+							{FOOTER_INFO.shared_link.map((link) => (
 								<a
-									key={index}
+									key={link.href}
 									href={link.href}
 									target="_blank"
 									rel="noopener noreferrer"
@@ -46,26 +41,10 @@ export function Footer() {
 						</div>
 					</section>
 
-					<nav aria-label="Módulos principales">
-						<FooterTitle title={FOOTER_INFO.modules_title} index="01" />
+					<nav aria-label="Navegación del sitio">
+						<FooterTitle title="Plataforma" index="01" />
 						<ul className="space-y-2.5">
-							{NAVIGATION_MODULES.map((item) => (
-								<li key={item.href}>
-									<Link
-										href={item.href}
-										className="text-sm text-neutral-400 transition-colors hover:text-white"
-									>
-										{item.label}
-									</Link>
-								</li>
-							))}
-						</ul>
-					</nav>
-
-					<nav aria-label="Enlaces legales y seguridad">
-						<FooterTitle title={FOOTER_INFO.security_title} index="02" />
-						<ul className="space-y-2.5">
-							{NAVIGATION_SECURITY.map((item) => (
+							{NAVIGATION_FOOTER.map((item) => (
 								<li key={item.href}>
 									<Link
 										href={item.href}
@@ -79,10 +58,10 @@ export function Footer() {
 					</nav>
 
 					<section aria-label="Información de contacto">
-						<FooterTitle title={FOOTER_INFO.contact_title} index="03" />
+						<FooterTitle title={FOOTER_INFO.contact_title} index="02" />
 						<address className="flex flex-col gap-4 not-italic">
-							{FOOTER_INFO.contact_items.map((item, index) => (
-								<div key={index} className="flex gap-3">
+							{FOOTER_INFO.contact_items.map((item) => (
+								<div key={item.text} className="flex gap-3">
 									<span className="border-primary/30 bg-primary/10 text-primary mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border">
 										<item.icon size={14} aria-hidden="true" />
 									</span>
@@ -106,17 +85,6 @@ export function Footer() {
 							{FOOTER_INFO.copyrigtht_text}
 						</p>
 					</div>
-					<nav aria-label="Enlaces secundarios" className="flex flex-wrap gap-x-5 gap-y-2">
-						{NAVIGATION_FOOTER_LEGAL.map((item) => (
-							<Link
-								key={item.href}
-								href={item.href}
-								className="font-mono text-[0.62rem] tracking-[0.1em] text-neutral-500 uppercase transition-colors hover:text-neutral-200"
-							>
-								{item.label}
-							</Link>
-						))}
-					</nav>
 				</div>
 			</div>
 		</footer>

@@ -67,42 +67,6 @@ const envSchema = z.object({
 		.optional()
 		.transform((val) => val === "true" || val === "1"),
 
-	/**
-	 * Data source for domain repositories.
-	 *
-	 * The canonical name is exposed below as `DATA_SOURCE`. The public prefix
-	 * is only needed so Next.js inlines the value in the browser bundle; app
-	 * code must never read `process.env` nor this key directly.
-	 *
-	 * @default "mock"
-	 */
-	NEXT_PUBLIC_DATA_SOURCE: z.enum(["mock", "http"]).default("mock"),
-
-	/**
-	 * Demo mode flag.
-	 *
-	 * Enables the test role selector and the temporary IndexedDB snapshot.
-	 * Only effective when `DATA_SOURCE` is `mock` and it is never enabled by
-	 * default. The canonical name is exposed below as `DEMO_MODE`.
-	 *
-	 * @default false
-	 */
-	NEXT_PUBLIC_DEMO_MODE: z
-		.string()
-		.optional()
-		.transform((val) => val === "true" || val === "1"),
-
-	/**
-	 * Enables the INV-E request simulation UI.
-	 *
-	 * Defaults to `true` so the demo flow stays visible unless explicitly
-	 * disabled with `NEXT_PUBLIC_INV_E_REQUESTS_DEMO=false`.
-	 */
-	NEXT_PUBLIC_INV_E_REQUESTS_DEMO: z
-		.string()
-		.optional()
-		.transform((val) => val !== "false"),
-
 	// ========================================================================
 	// Private Environment Variables (server-only)
 	// ========================================================================
@@ -183,9 +147,6 @@ export const PUBLIC_ENV_KEYS = [
 	"NEXT_PUBLIC_APP_VERSION",
 	"NEXT_PUBLIC_ENV",
 	"NEXT_PUBLIC_DEBUG",
-	"NEXT_PUBLIC_DATA_SOURCE",
-	"NEXT_PUBLIC_DEMO_MODE",
-	"NEXT_PUBLIC_INV_E_REQUESTS_DEMO",
 ] as const;
 
 export type PublicEnvKey = (typeof PUBLIC_ENV_KEYS)[number];
@@ -198,8 +159,7 @@ export type PublicEnvSource = Record<PublicEnvKey, string | undefined>;
  * IMPORTANT: do not replace this with `process.env`. Next.js/Turbopack only
  * inline literal `process.env.NEXT_PUBLIC_*` expressions. Handing the whole
  * object to the parser makes the browser read the empty `process` polyfill,
- * silently falling back to defaults (disabling demo mode and, in the future,
- * pinning `DATA_SOURCE` to `mock` even when `http` is configured).
+ * silently falling back to defaults.
  */
 export function readPublicEnvSource(): PublicEnvSource {
 	return {
@@ -208,9 +168,6 @@ export function readPublicEnvSource(): PublicEnvSource {
 		NEXT_PUBLIC_APP_VERSION: process.env.NEXT_PUBLIC_APP_VERSION,
 		NEXT_PUBLIC_ENV: process.env.NEXT_PUBLIC_ENV,
 		NEXT_PUBLIC_DEBUG: process.env.NEXT_PUBLIC_DEBUG,
-		NEXT_PUBLIC_DATA_SOURCE: process.env.NEXT_PUBLIC_DATA_SOURCE,
-		NEXT_PUBLIC_DEMO_MODE: process.env.NEXT_PUBLIC_DEMO_MODE,
-		NEXT_PUBLIC_INV_E_REQUESTS_DEMO: process.env.NEXT_PUBLIC_INV_E_REQUESTS_DEMO,
 	};
 }
 
@@ -342,77 +299,26 @@ export interface EnvFlags {
 	isStaging: boolean;
 	isProduction: boolean;
 	isDebug: boolean;
-	dataSource: Env["NEXT_PUBLIC_DATA_SOURCE"];
-	isMockDataSource: boolean;
-	demoMode: boolean;
-	isDemoMode: boolean;
 }
 
 /**
  * Pure flag derivation, injectable in tests.
  */
 export function resolveEnvFlags(resolved: Env): EnvFlags {
-	const dataSource = resolved.NEXT_PUBLIC_DATA_SOURCE;
-	const isMockDataSource = dataSource === "mock";
-	const demoMode = resolved.NEXT_PUBLIC_DEMO_MODE === true;
-
 	return {
 		isDevelopment: resolved.NEXT_PUBLIC_ENV === "development",
 		isStaging: resolved.NEXT_PUBLIC_ENV === "staging",
 		isProduction: resolved.NEXT_PUBLIC_ENV === "production",
 		isDebug: resolved.NEXT_PUBLIC_DEBUG === true,
-		dataSource,
-		isMockDataSource,
-		demoMode,
-		isDemoMode: demoMode && isMockDataSource,
 	};
 }
 
 const flags = resolveEnvFlags(env);
 
-/**
- * Helper to check if we're in a specific environment
- */
 export const isDevelopment = flags.isDevelopment;
 export const isStaging = flags.isStaging;
 export const isProduction = flags.isProduction;
-
-/**
- * Helper to check if debug mode is enabled
- */
 export const isDebug = flags.isDebug;
-
-/**
- * Data source used by domain repositories.
- *
- * - `mock`: every domain except auth reads from `src/lib/mock`.
- * - `http`: future adapter connected to the backend contract.
- *
- * Only `src/lib/env.ts` reads the underlying environment value.
- */
-export const DATA_SOURCE = flags.dataSource;
-
-/**
- * Whether domain repositories use the mock data source.
- */
-export const isMockDataSource = flags.isMockDataSource;
-
-/**
- * Demo flag as declared in the environment (without combining it with the
- * data source). Prefer `isDemoMode` in application code.
- */
-export const DEMO_MODE = flags.demoMode;
-
-/**
- * Effective demo mode: requires both the flag and the mock data source.
- * Controls the test role selector and the IndexedDB snapshot.
- */
-export const isDemoMode = flags.isDemoMode;
-
-/**
- * Enables the INV-E request simulation UI.
- */
-export const INV_E_REQUESTS_DEMO = env.NEXT_PUBLIC_INV_E_REQUESTS_DEMO;
 
 /**
  * Module-level resolution above already validates the environment for the

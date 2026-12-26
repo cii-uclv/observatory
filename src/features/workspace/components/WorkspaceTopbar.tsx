@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
-import { Bell, ChevronDown, LogOut, Menu, UserRound } from "lucide-react";
+import { ChevronDown, LogOut, Menu, UserRound } from "lucide-react";
 
 import {
-	Badge,
 	Button,
 	DropdownMenu,
 	DropdownMenuContent,
@@ -14,19 +13,16 @@ import {
 	DropdownMenuLabel,
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
-	Popover,
-	PopoverContent,
-	PopoverTrigger,
 	Select,
 } from "@/components/ui";
+import { buildProfilePath } from "@/lib/auth/redirect";
 import { cn } from "@/lib/utils";
 
 import { getBreadcrumbLabel } from "../const/navigation";
 import { getWorkspaceRoleLabel } from "../const/roles";
 import { useEffectiveRole } from "../hooks/useEffectiveRole";
-import { useRoleNotifications } from "../hooks/useRoleNotifications";
-
-import { DemoModeBadge } from "./DemoModeBadge";
+import { isRouteAllowed } from "../lib/route-access";
+import type { WorkspaceRole } from "../types";
 
 interface WorkspaceUser {
 	name: string;
@@ -41,20 +37,6 @@ interface WorkspaceTopbarProps {
 	onOpenMenu: () => void;
 }
 
-function formatNotificationDate(value: string): string {
-	const date = new Date(value);
-	if (Number.isNaN(date.getTime())) {
-		return value;
-	}
-
-	return new Intl.DateTimeFormat("es-CU", {
-		day: "2-digit",
-		month: "short",
-		hour: "2-digit",
-		minute: "2-digit",
-	}).format(date);
-}
-
 export function WorkspaceTopbar({
 	user,
 	onLogout,
@@ -62,9 +44,17 @@ export function WorkspaceTopbar({
 	onOpenMenu,
 }: WorkspaceTopbarProps) {
 	const pathname = usePathname();
-	const { effectiveRole, availableRoles, isDemo, setEffectiveRole } = useEffectiveRole();
-	const notifications = useRoleNotifications(effectiveRole);
+	const router = useRouter();
+	const { effectiveRole, availableRoles, canChangeRole, setEffectiveRole } = useEffectiveRole();
 	const breadcrumb = getBreadcrumbLabel(pathname);
+
+	function handleRoleChange(next: WorkspaceRole) {
+		const allowed = isRouteAllowed(pathname, next);
+		setEffectiveRole(next);
+		if (!allowed) {
+			router.replace("/panel?aviso=rol");
+		}
+	}
 
 	return (
 		<header className="bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-0 z-30 border-b backdrop-blur">
@@ -94,19 +84,12 @@ export function WorkspaceTopbar({
 					</ol>
 				</nav>
 
-				{isDemo && (
-					<div className="hidden md:block">
-						<DemoModeBadge role={effectiveRole} />
-					</div>
-				)}
-
-				{!isDemo && availableRoles.length > 1 && (
+				{canChangeRole && (
 					<Select
-						// size="sm"
 						className="hidden w-40 sm:block"
 						aria-label="Rol activo"
 						value={effectiveRole}
-						onChange={(event) => setEffectiveRole(event.target.value as typeof effectiveRole)}
+						onChange={(event) => handleRoleChange(event.target.value as WorkspaceRole)}
 					>
 						{availableRoles.map((role) => (
 							<option key={role} value={role}>
@@ -115,64 +98,6 @@ export function WorkspaceTopbar({
 						))}
 					</Select>
 				)}
-
-				<Popover>
-					<PopoverTrigger asChild>
-						<button
-							type="button"
-							className="hover:bg-accent focus-visible:ring-ring relative rounded-md p-2 transition focus-visible:ring-2 focus-visible:outline-none"
-							aria-label={`Notificaciones${notifications.unread > 0 ? `, ${notifications.unread} sin leer` : ""}`}
-						>
-							<Bell className="size-5" aria-hidden="true" />
-							{notifications.unread > 0 && (
-								<Badge
-									variant="destructive"
-									size="xs"
-									className="absolute -top-0.5 -right-0.5 min-w-4 justify-center px-1"
-								>
-									{notifications.unread > 9 ? "9+" : notifications.unread}
-								</Badge>
-							)}
-						</button>
-					</PopoverTrigger>
-					<PopoverContent align="end" className="w-80 p-0">
-						<div className="flex items-center justify-between border-b px-4 py-3">
-							<p className="text-sm font-semibold">Notificaciones</p>
-							<Link href="/panel/notificaciones" className="text-primary text-xs font-semibold">
-								Ver todas
-							</Link>
-						</div>
-						{notifications.items.length === 0 ? (
-							<p className="text-muted-foreground px-4 py-6 text-center text-sm">
-								No hay notificaciones para este rol.
-							</p>
-						) : (
-							<ul className="max-h-80 divide-y overflow-y-auto">
-								{notifications.items.map((item) => (
-									<li key={item.notificacion_id}>
-										<Link
-											href={item.accion_url ?? "/panel/notificaciones"}
-											className="hover:bg-accent block px-4 py-3 transition"
-										>
-											<div className="flex items-start justify-between gap-2">
-												<p className="text-sm font-medium">{item.mensaje}</p>
-												{!item.leida && (
-													<span
-														className="bg-primary mt-1 size-2 shrink-0 rounded-full"
-														aria-label="Sin leer"
-													/>
-												)}
-											</div>
-											<p className="text-muted-foreground mt-1 text-xs">
-												{formatNotificationDate(item.fecha_creacion)}
-											</p>
-										</Link>
-									</li>
-								))}
-							</ul>
-						)}
-					</PopoverContent>
-				</Popover>
 
 				<DropdownMenu>
 					<DropdownMenuTrigger asChild>
@@ -203,9 +128,9 @@ export function WorkspaceTopbar({
 						</DropdownMenuLabel>
 						<DropdownMenuSeparator />
 						<DropdownMenuItem asChild>
-							<Link href="/panel/mi-cuenta/perfil">
+							<Link href={buildProfilePath(user.username)}>
 								<UserRound className="mr-2 size-4" aria-hidden="true" />
-								Mi cuenta
+								Mi perfil
 							</Link>
 						</DropdownMenuItem>
 						<DropdownMenuSeparator />

@@ -1,12 +1,10 @@
 "use client";
 
-import { type ReactNode, Suspense, useEffect } from "react";
+import { type ReactNode, Suspense } from "react";
 
 import { useLogout, useSession } from "@/features/auth";
 import { ProtectedRoute } from "@/features/auth/components/ProtectedRoute";
 import { EffectiveRoleProvider, WorkspaceShell } from "@/features/workspace";
-import { isDemoMode } from "@/lib/env";
-import { initializeMockData } from "@/lib/mock";
 
 function displayName(firstName: string, lastName: string, username: string): string {
 	const full = [firstName, lastName].filter(Boolean).join(" ").trim();
@@ -27,10 +25,6 @@ function PanelContent({ children }: { children: ReactNode }) {
 	const { session } = useSession();
 	const { mutate: logout, isPending: isLoggingOut } = useLogout();
 
-	useEffect(() => {
-		void initializeMockData();
-	}, []);
-
 	if (!session) {
 		return null;
 	}
@@ -38,11 +32,7 @@ function PanelContent({ children }: { children: ReactNode }) {
 	const name = displayName(session.user.first_name, session.user.last_name, session.user.username);
 
 	return (
-		<EffectiveRoleProvider
-			isDemo={isDemoMode}
-			realRoles={session.roles}
-			primaryRole={session.primaryRole}
-		>
+		<EffectiveRoleProvider realRoles={session.roles} primaryRole={session.primaryRole}>
 			<Suspense fallback={null}>
 				<WorkspaceShell
 					user={{

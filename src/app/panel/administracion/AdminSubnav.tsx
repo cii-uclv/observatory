@@ -3,41 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { Database, KeyRound, Server, Shield, UserPlus, Users } from "lucide-react";
+import { KeyRound, Shield, UserPlus, Users } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
 const ADMIN_TABS = [
-	{
-		href: "/panel/administracion/roles",
-		label: "Roles",
-		icon: Shield,
-	},
-	{
-		href: "/panel/administracion/permisos",
-		label: "Permisos",
-		icon: KeyRound,
-	},
-	{
-		href: "/panel/administracion/asignaciones",
-		label: "Asignaciones",
-		icon: UserPlus,
-	},
-	{
-		href: "/panel/administracion/catalogos",
-		label: "Catálogos",
-		icon: Database,
-	},
-	{
-		href: "/panel/administracion/usuarios",
-		label: "Usuarios",
-		icon: Users,
-	},
-	{
-		href: "/panel/administracion/sistema",
-		label: "Sistema",
-		icon: Server,
-	},
+	{ href: "/panel/administracion/roles", label: "Roles", icon: Shield },
+	{ href: "/panel/administracion/permisos", label: "Permisos", icon: KeyRound },
+	{ href: "/panel/administracion/asignaciones", label: "Asignaciones", icon: UserPlus },
+	{ href: "/panel/administracion/usuarios", label: "Usuarios", icon: Users },
 ] as const;
 
 export function AdminSubnav() {
@@ -48,7 +22,6 @@ export function AdminSubnav() {
 			<ul className="-mb-px flex flex-wrap gap-1">
 				{ADMIN_TABS.map(({ href, label, icon: Icon }) => {
 					const isActive = pathname === href || pathname.startsWith(`${href}/`);
-
 					return (
 						<li key={href}>
 							<Link

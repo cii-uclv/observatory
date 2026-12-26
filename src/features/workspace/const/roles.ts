@@ -1,12 +1,5 @@
 import type { WorkspaceRole, WorkspaceRoleDefinition } from "../types";
 
-/**
- * Canonical role catalog used by the interface.
- *
- * `ANA-T` is intentionally absent: it is a historical, inactive role and is
- * never selectable. Backend legacy codes are mapped to canonical ones by
- * `normalizeWorkspaceRole`.
- */
 export const WORKSPACE_ROLES: WorkspaceRoleDefinition[] = [
 	{
 		code: "ADM-S",
@@ -56,21 +49,15 @@ export const WORKSPACE_ROLES: WorkspaceRoleDefinition[] = [
 		group: "public",
 		description: "Consulta la información abierta del Observatorio.",
 	},
-	{
-		code: "SIS-O",
-		label: "Sistema (simulación)",
-		group: "system",
-		description: "Rol automático de solo lectura usado por el modo demo.",
-	},
 ];
+
+export const WORKSPACE_ROLE_CODES: WorkspaceRole[] = WORKSPACE_ROLES.map((role) => role.code);
 
 export const DEFAULT_PUBLIC_ROLE: WorkspaceRole = "USR-P";
 
 export const HUMAN_ROLES: WorkspaceRole[] = WORKSPACE_ROLES.filter(
 	(role) => role.group === "human"
 ).map((role) => role.code);
-
-export const SELECTABLE_DEMO_ROLES: WorkspaceRole[] = WORKSPACE_ROLES.map((role) => role.code);
 
 const ROLE_LABELS = Object.fromEntries(
 	WORKSPACE_ROLES.map((role) => [role.code, role.label])
@@ -88,10 +75,6 @@ export function getWorkspaceRoleDefinition(code: WorkspaceRole): WorkspaceRoleDe
 	return ROLE_DEFINITIONS[code];
 }
 
-/**
- * Maps backend role codes (including legacy aliases) to the interface catalog.
- * Unknown or inactive roles return `null`.
- */
 export function normalizeWorkspaceRole(code: string | null | undefined): WorkspaceRole | null {
 	if (!code) {
 		return null;
@@ -102,6 +85,7 @@ export function normalizeWorkspaceRole(code: string | null | undefined): Workspa
 		"COM-01": "COM-C",
 		ADMIN: "ADM-S",
 		"ANA-T": null,
+		"SIS-O": null,
 	};
 
 	if (code in aliases) {
@@ -115,26 +99,17 @@ export function normalizeWorkspaceRole(code: string | null | undefined): Workspa
 	return null;
 }
 
-/**
- * Normalizes and deduplicates a list of backend role codes.
- */
 export function normalizeWorkspaceRoles(codes: readonly string[]): WorkspaceRole[] {
 	const result: WorkspaceRole[] = [];
-
 	for (const code of codes) {
 		const role = normalizeWorkspaceRole(code);
 		if (role && !result.includes(role)) {
 			result.push(role);
 		}
 	}
-
 	return result;
 }
 
-/**
- * Roles that grant access to internal workspace sections (everything except
- * the public account role and the system simulation role).
- */
 export function isInternalRole(role: WorkspaceRole): boolean {
-	return role !== "USR-P" && role !== "SIS-O";
+	return role !== "USR-P";
 }
