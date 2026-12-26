@@ -5,7 +5,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
 	createUserRoleAssignment,
 	deleteUserRoleAssignment,
+	getUserOption,
 	getUserRoleAssignment,
+	listRoleOptions,
+	listUserOptions,
 	listUserRoleAssignments,
 	listUserRolesByUser,
 	updateUserRoleAssignment,
@@ -52,6 +55,7 @@ export function useUserRoleAssignments(filters?: UserRoleAssignmentFilters) {
 		assignments: query.data?.results ?? [],
 		page: query.data,
 		isLoading: query.isLoading,
+		isFetching: query.isFetching,
 		isError: query.isError,
 		error: query.error,
 		refetch: () => void query.refetch(),
@@ -86,6 +90,34 @@ export function useUserRolesByUser(
 			return listUserRolesByUser(userId, filters);
 		},
 		enabled: userId !== null,
+		staleTime: 60_000,
+	});
+}
+
+export const USER_OPTIONS_QUERY_KEY = ["user-options"];
+export const ROLE_OPTIONS_QUERY_KEY = ["role-options"];
+
+export function useUserOptions(search?: string) {
+	return useQuery({
+		queryKey: [...USER_OPTIONS_QUERY_KEY, search ?? ""],
+		queryFn: () => listUserOptions(search),
+		staleTime: 60_000,
+	});
+}
+
+export function useUserOption(id: number | null) {
+	return useQuery({
+		queryKey: [...USER_OPTIONS_QUERY_KEY, "detail", id],
+		queryFn: () => getUserOption(id ?? 0),
+		enabled: id !== null && id > 0,
+		staleTime: 60_000,
+	});
+}
+
+export function useRoleOptions(options?: { search?: string; assignableOnly?: boolean }) {
+	return useQuery({
+		queryKey: [...ROLE_OPTIONS_QUERY_KEY, options?.search ?? "", options?.assignableOnly ?? false],
+		queryFn: () => listRoleOptions(options),
 		staleTime: 60_000,
 	});
 }

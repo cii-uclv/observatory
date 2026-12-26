@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 
 import { ChevronDown, LogOut, Menu, UserRound } from "lucide-react";
 
+import { ThemeToggle } from "@/components/layouts/ThemeToggle";
 import {
 	Button,
 	DropdownMenu,
@@ -98,6 +99,8 @@ export function WorkspaceTopbar({
 						))}
 					</Select>
 				)}
+
+				<ThemeToggle />
 
 				<DropdownMenu>
 					<DropdownMenuTrigger asChild>

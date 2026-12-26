@@ -8,6 +8,7 @@ export {
 } from "./components/ErrorState";
 export { PageHeader } from "./components/PageHeader";
 export { RoleBadge } from "./components/RoleBadge";
+export { RoleDashboard } from "./components/RoleDashboard";
 export { WorkspaceShell } from "./components/WorkspaceShell";
 export {
 	getAllNavigationItems,

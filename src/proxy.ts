@@ -12,7 +12,7 @@ const ACCESS_TOKEN_COOKIE = "access_token";
 
 const WORKSPACE_PREFIX = "/panel";
 
-const LEGACY_PROTECTED_PREFIXES = ["/modules", "/users", "/intranet_acces"] as const;
+const LEGACY_PROTECTED_PREFIXES = ["/modules", "/intranet_acces"] as const;
 
 function isWorkspacePath(pathname: string): boolean {
 	return pathname === WORKSPACE_PREFIX || pathname.startsWith(`${WORKSPACE_PREFIX}/`);
@@ -53,5 +53,5 @@ export function proxy(request: NextRequest): NextResponse {
 }
 
 export const config = {
-	matcher: ["/panel/:path*", "/modules/:path*", "/users/:path*", "/intranet_acces/:path*"],
+	matcher: ["/panel/:path*", "/modules/:path*", "/intranet_acces/:path*"],
 };

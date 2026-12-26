@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { Badge, Button, Card, Input, Select, Textarea } from "@/components/ui";
+import { Badge, Button, Card, Checkbox, Input, Label, Select, Textarea } from "@/components/ui";
 
 import { useRoles } from "../hooks";
 import type { BackendRole } from "../types";
@@ -15,7 +15,6 @@ export function RolesManager() {
 	const [search, setSearch] = useState("");
 	const [activeFilter, setActiveFilter] = useState<"" | "true" | "false">("");
 	const [assignableFilter, setAssignableFilter] = useState<"" | "true" | "false">("");
-	const [includeInactive, setIncludeInactive] = useState(false);
 	const [page, setPage] = useState(1);
 	const [editing, setEditing] = useState<BackendRole | null>(null);
 	const [permissionsRole, setPermissionsRole] = useState<BackendRole | null>(null);
@@ -44,7 +43,7 @@ export function RolesManager() {
 		search: search.trim() || undefined,
 		is_active: activeFilter === "" ? undefined : activeFilter === "true",
 		is_assignable: assignableFilter === "" ? undefined : assignableFilter === "true",
-		include_inactive: includeInactive || undefined,
+		include_inactive: activeFilter === "true" ? undefined : true,
 		page,
 		page_size: PAGE_SIZE,
 	});
@@ -163,23 +162,21 @@ export function RolesManager() {
 							/>
 						</div>
 					</div>
-					<div className="flex flex-wrap gap-4">
-						<label className="flex items-center gap-2 text-sm">
-							<input
-								type="checkbox"
-								checked={form.is_active}
-								onChange={(e) => setForm((p) => ({ ...p, is_active: e.target.checked }))}
-							/>
-							Activo
-						</label>
-						<label className="flex items-center gap-2 text-sm">
-							<input
-								type="checkbox"
-								checked={form.is_assignable}
-								onChange={(e) => setForm((p) => ({ ...p, is_assignable: e.target.checked }))}
-							/>
-							Asignable
-						</label>
+					<div className="flex flex-wrap gap-5">
+						<Checkbox
+							id="role-is-active"
+							label="Activo"
+							description="Visible y utilizable en el sistema."
+							checked={form.is_active}
+							onChange={(e) => setForm((p) => ({ ...p, is_active: e.target.checked }))}
+						/>
+						<Checkbox
+							id="role-is-assignable"
+							label="Asignable"
+							description="Puede asignarse a usuarios."
+							checked={form.is_assignable}
+							onChange={(e) => setForm((p) => ({ ...p, is_assignable: e.target.checked }))}
+						/>
 					</div>
 					{error && (
 						<p className="text-destructive text-sm" role="alert">
@@ -200,51 +197,57 @@ export function RolesManager() {
 			</Card>
 
 			<Card className="p-5">
-				<div className="mb-4 flex flex-wrap items-center gap-2">
-					<Input
-						className="max-w-xs"
-						placeholder="Buscar por código o nombre…"
-						value={search}
-						onChange={(e) => {
-							setSearch(e.target.value);
-							setPage(1);
-						}}
-					/>
-					<Select
-						className="w-40"
-						value={activeFilter}
-						onChange={(e) => {
-							setActiveFilter(e.target.value as "" | "true" | "false");
-							setPage(1);
-						}}
-					>
-						<option value="">Estado: todos</option>
-						<option value="true">Activos</option>
-						<option value="false">Inactivos</option>
-					</Select>
-					<Select
-						className="w-44"
-						value={assignableFilter}
-						onChange={(e) => {
-							setAssignableFilter(e.target.value as "" | "true" | "false");
-							setPage(1);
-						}}
-					>
-						<option value="">Asignable: todos</option>
-						<option value="true">Asignables</option>
-						<option value="false">No asignables</option>
-					</Select>
-					<label className="flex items-center gap-2 text-sm">
-						<input
-							type="checkbox"
-							checked={includeInactive}
+				<div className="mb-4 flex flex-wrap items-end gap-3">
+					<div className="flex w-full flex-col gap-1.5 sm:max-w-xs">
+						<Label htmlFor="role-search" className="text-muted-foreground text-xs">
+							Buscar
+						</Label>
+						<Input
+							id="role-search"
+							placeholder="Código o nombre…"
+							value={search}
 							onChange={(e) => {
-								setIncludeInactive(e.target.checked);
+								setSearch(e.target.value);
 								setPage(1);
 							}}
 						/>
-						Incluir inactivos
-					</label>
+					</div>
+					<div className="flex flex-col gap-1.5">
+						<Label htmlFor="role-status" className="text-muted-foreground text-xs">
+							Estado
+						</Label>
+						<Select
+							id="role-status"
+							className="w-40"
+							value={activeFilter}
+							onChange={(e) => {
+								setActiveFilter(e.target.value as "" | "true" | "false");
+								setPage(1);
+							}}
+						>
+							<option value="">Todos</option>
+							<option value="true">Activos</option>
+							<option value="false">Inactivos</option>
+						</Select>
+					</div>
+					<div className="flex flex-col gap-1.5">
+						<Label htmlFor="role-assignable" className="text-muted-foreground text-xs">
+							Asignabilidad
+						</Label>
+						<Select
+							id="role-assignable"
+							className="w-44"
+							value={assignableFilter}
+							onChange={(e) => {
+								setAssignableFilter(e.target.value as "" | "true" | "false");
+								setPage(1);
+							}}
+						>
+							<option value="">Todos</option>
+							<option value="true">Asignables</option>
+							<option value="false">No asignables</option>
+						</Select>
+					</div>
 				</div>
 
 				{isLoading && <p className="text-muted-foreground text-sm">Cargando roles…</p>}

@@ -22,6 +22,8 @@ export function useSession() {
 		queryFn: getSession,
 		retry: false,
 		staleTime: 60_000,
+		refetchOnWindowFocus: true,
+		refetchOnReconnect: true,
 	});
 
 	const refreshSession = useCallback(async (): Promise<boolean> => {

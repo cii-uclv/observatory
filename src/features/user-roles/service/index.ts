@@ -12,7 +12,10 @@ export {
 export {
 	createUserRoleAssignment,
 	deleteUserRoleAssignment,
+	getUserOption,
 	getUserRoleAssignment,
+	listRoleOptions,
+	listUserOptions,
 	listUserRoleAssignments,
 	listUserRolesByUser,
 	updateUserRoleAssignment,

@@ -189,6 +189,8 @@
 }
 
 :root {
+	color-scheme: light;
+
 	/* Base radius - used for calculating other radius values */
 	--radius: 0.5rem;
 
@@ -265,6 +267,8 @@
 }
 
 .dark {
+	color-scheme: dark;
+
 	/* ============================================
      SEMANTIC COLOR TOKENS - Dark Mode (grafito técnico)
      ============================================ */
@@ -436,6 +440,16 @@
 	/* Focus visible for keyboard navigation */
 	:focus-visible {
 		@apply outline-ring outline-2 outline-offset-2;
+	}
+
+	/* Native dropdown panels follow the active palette where supported */
+	select option {
+		background-color: var(--popover);
+		color: var(--popover-foreground);
+	}
+
+	select:disabled option {
+		color: var(--muted-foreground);
 	}
 
 	/* Reduced motion support */

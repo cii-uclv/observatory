@@ -24,6 +24,24 @@ export type TemporalStatus = UserRoleTemporalStatus;
 
 export type UserRoleAssignmentPage = PaginatedResponse<UserRoleAssignment>;
 
+export interface UserOption {
+	user_id: number;
+	username: string;
+	email: string;
+	first_name: string;
+	last_name: string;
+	is_active?: boolean;
+}
+
+export interface RoleOption {
+	role_id: number;
+	code: string;
+	full_name: string;
+	display_order: number;
+	is_active: boolean;
+	is_assignable: boolean;
+}
+
 export interface UserRoleAssignmentFilters {
 	user_id?: number;
 	role_id?: number;
@@ -82,7 +100,7 @@ export type ProfileInput =
 	| { role_code: "ESP-T"; data: ProfileInputEspT }
 	| { role_code: "COM-C"; data: ProfileInputComC };
 
-export type RoleProfilesInput = Partial<Record<ProfileRoleCode, ProfileInputPayload>>;
+export type RoleProfilesInput = Partial<Record<RoleCode, ProfileInputPayload>>;
 
 export interface UserRoleAssignmentCreate {
 	user_id: number;

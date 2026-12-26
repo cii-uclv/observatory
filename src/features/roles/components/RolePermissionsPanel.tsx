@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { Button, Card } from "@/components/ui";
+import { Button, Card, Checkbox } from "@/components/ui";
 
 import { usePermisos, useRolePermissions } from "../hooks";
 
@@ -26,6 +26,12 @@ export function RolePermissionsPanel({ roleId, roleLabel }: RolePermissionsPanel
 			const base = prev ?? permissions.map((p) => p.permission_id);
 			return base.includes(id) ? base.filter((item) => item !== id) : [...base, id];
 		});
+	}
+
+	const allSelected = permisos.length > 0 && selected.length === permisos.length;
+
+	function toggleAll() {
+		setDraft(allSelected ? [] : permisos.map((permiso) => permiso.permission_id));
 	}
 
 	async function handleSave() {
@@ -63,21 +69,31 @@ export function RolePermissionsPanel({ roleId, roleLabel }: RolePermissionsPanel
 			)}
 			{feedback && <p className="text-muted-foreground mb-2 text-sm">{feedback}</p>}
 
+			<div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+				<span className="text-muted-foreground text-xs" role="status">
+					{selected.length} de {permisos.length} permisos seleccionados
+				</span>
+				<Button
+					type="button"
+					size="sm"
+					variant="ghost"
+					onClick={toggleAll}
+					disabled={permisos.length === 0}
+				>
+					{allSelected ? "Quitar todos" : "Seleccionar todos"}
+				</Button>
+			</div>
+
 			<div className="grid max-h-80 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">
 				{permisos.map((permiso) => (
-					<label key={permiso.permission_id} className="flex items-start gap-2 text-sm">
-						<input
-							type="checkbox"
-							checked={selected.includes(permiso.permission_id)}
-							onChange={() => toggle(permiso.permission_id)}
-						/>
-						<span>
-							<span className="font-mono text-xs">{permiso.code}</span>
-							{permiso.description ? (
-								<span className="text-muted-foreground block text-xs">{permiso.description}</span>
-							) : null}
-						</span>
-					</label>
+					<Checkbox
+						key={permiso.permission_id}
+						checked={selected.includes(permiso.permission_id)}
+						onChange={() => toggle(permiso.permission_id)}
+						label={<span className="font-mono text-xs">{permiso.code}</span>}
+						description={permiso.description ?? undefined}
+						containerClassName="rounded-sm px-1 py-0.5 hover:bg-accent/50"
+					/>
 				))}
 			</div>
 		</Card>

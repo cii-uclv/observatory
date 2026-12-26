@@ -10,8 +10,11 @@
 
 import { ApiError, defaultClient } from "@/lib/api/api-client";
 import { API_ENDPOINTS } from "@/lib/constants";
+import type { PaginatedResponse } from "@/types";
 
 import type {
+	RoleOption,
+	UserOption,
 	UserRoleAssignment,
 	UserRoleAssignmentCreate,
 	UserRoleAssignmentFilters,
@@ -143,4 +146,44 @@ export async function listUserRolesByUser(
 		}
 		throw error;
 	}
+}
+
+export async function listUserOptions(search?: string): Promise<UserOption[]> {
+	const trimmed = search?.trim();
+	const envelope = await defaultClient.get<Envelope<PaginatedResponse<UserOption>>>(
+		`${API_ENDPOINTS.USERS}/`,
+		{
+			params: {
+				search: trimmed || undefined,
+				page_size: 100,
+			},
+			raw: true,
+		}
+	);
+
+	return envelope.data.results;
+}
+
+export async function getUserOption(id: number): Promise<UserOption> {
+	return defaultClient.get<UserOption>(`${API_ENDPOINTS.USERS}/${id}/`);
+}
+
+export async function listRoleOptions(options?: {
+	search?: string;
+	assignableOnly?: boolean;
+}): Promise<RoleOption[]> {
+	const params: Record<string, string | number | boolean | null | undefined> = {
+		is_active: true,
+		page_size: 100,
+	};
+	const trimmed = options?.search?.trim();
+	if (trimmed) params.search = trimmed;
+	if (options?.assignableOnly) params.is_assignable = true;
+
+	const envelope = await defaultClient.get<Envelope<PaginatedResponse<RoleOption>>>(
+		`${API_ENDPOINTS.ROLES}/`,
+		{ params, raw: true }
+	);
+
+	return envelope.data.results;
 }

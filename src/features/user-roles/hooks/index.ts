@@ -3,7 +3,12 @@
  */
 
 export {
+	ROLE_OPTIONS_QUERY_KEY,
+	USER_OPTIONS_QUERY_KEY,
 	USER_ROLE_ASSIGNMENTS_QUERY_KEY,
+	useRoleOptions,
+	useUserOption,
+	useUserOptions,
 	useUserRoleAssignment,
 	useUserRoleAssignments,
 	useUserRolesByUser,

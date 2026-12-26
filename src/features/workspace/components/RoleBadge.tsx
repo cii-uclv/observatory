@@ -14,7 +14,7 @@ export function RoleBadge({ role, showCode = true, tone = "outline" }: RoleBadge
 	const variant = tone === "default" ? "default" : tone === "warning" ? "warning" : "outline";
 
 	return (
-		<Badge variant={variant} size="sm">
+		<Badge variant={variant} size="md" className="whitespace-nowrap">
 			{showCode ? `${label} · ${role}` : label}
 		</Badge>
 	);

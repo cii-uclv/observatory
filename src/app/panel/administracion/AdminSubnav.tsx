@@ -8,10 +8,10 @@ import { KeyRound, Shield, UserPlus, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ADMIN_TABS = [
+	{ href: "/panel/administracion/usuarios", label: "Usuarios", icon: Users },
 	{ href: "/panel/administracion/roles", label: "Roles", icon: Shield },
 	{ href: "/panel/administracion/permisos", label: "Permisos", icon: KeyRound },
 	{ href: "/panel/administracion/asignaciones", label: "Asignaciones", icon: UserPlus },
-	{ href: "/panel/administracion/usuarios", label: "Usuarios", icon: Users },
 ] as const;
 
 export function AdminSubnav() {

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function AdministracionIndexPage() {
-	redirect("/panel/administracion/roles");
+	redirect("/panel/administracion/usuarios");
 }

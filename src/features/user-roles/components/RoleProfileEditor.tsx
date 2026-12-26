@@ -123,11 +123,17 @@ function RoleProfileForm({
 	);
 	const [error, setError] = useState<string | null>(null);
 	const [feedback, setFeedback] = useState<string | null>(null);
+	const [dirty, setDirty] = useState(false);
 
 	const existing = roleCode ? profiles.find((p) => p.role_code === roleCode) : undefined;
 
 	function selectCode(next: string) {
 		const code = next as ProfileRoleCode | "";
+		if (code === roleCode) return;
+		if (dirty && !window.confirm("Hay cambios sin guardar en este perfil. ¿Descartarlos?")) {
+			return;
+		}
+		setDirty(false);
 		setRoleCode(code);
 		setError(null);
 		setFeedback(null);
@@ -217,6 +223,7 @@ function RoleProfileForm({
 				await createProfile({ roleCode, input });
 				setFeedback("Perfil creado.");
 			}
+			setDirty(false);
 		} catch (err) {
 			setError(err instanceof Error ? err.message : "No se pudo guardar el perfil.");
 		}
@@ -229,6 +236,7 @@ function RoleProfileForm({
 			await deleteProfile(roleCode);
 			setFeedback("Perfil eliminado.");
 			setFields({});
+			setDirty(false);
 		} catch (err) {
 			setError(err instanceof Error ? err.message : "No se pudo eliminar el perfil.");
 		}
@@ -251,14 +259,18 @@ function RoleProfileForm({
 					{PROFILE_CODES.map((opt) => (
 						<option key={opt.value} value={opt.value}>
 							{opt.label}
-							{profiles.some((p) => p.role_code === opt.value) ? " ✓" : ""}
+							{profiles.some((p) => p.role_code === opt.value) ? " · perfil creado" : ""}
 						</option>
 					))}
 				</Select>
 			</div>
 
 			{roleCode && (
-				<form onSubmit={handleSubmit} className="border-border space-y-4 rounded-md border p-4">
+				<form
+					onSubmit={handleSubmit}
+					onChange={() => setDirty(true)}
+					className="border-border space-y-4 rounded-md border p-4"
+				>
 					<div className="flex items-center justify-between">
 						<h3 className="text-sm font-semibold">{roleCode}</h3>
 						<span className="text-muted-foreground text-xs">
@@ -268,8 +280,11 @@ function RoleProfileForm({
 
 					{roleCode === "DIR-E" && (
 						<div>
-							<label className="mb-2 block text-sm font-medium">Nivel</label>
+							<label htmlFor="profile-level" className="mb-2 block text-sm font-medium">
+								Nivel
+							</label>
 							<Input
+								id="profile-level"
 								value={fields.level ?? ""}
 								onChange={(e) => setFields((p) => ({ ...p, level: e.target.value }))}
 								placeholder="Nacional"
@@ -280,8 +295,11 @@ function RoleProfileForm({
 					{roleCode === "ANA-S" && (
 						<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 							<div>
-								<label className="mb-2 block text-sm font-medium">Tipo</label>
+								<label htmlFor="profile-analyst-type" className="mb-2 block text-sm font-medium">
+									Tipo
+								</label>
 								<Select
+									id="profile-analyst-type"
 									value={fields.analyst_type ?? "tecnico"}
 									onChange={(e) => setFields((p) => ({ ...p, analyst_type: e.target.value }))}
 								>
@@ -290,8 +308,11 @@ function RoleProfileForm({
 								</Select>
 							</div>
 							<div>
-								<label className="mb-2 block text-sm font-medium">Especialidad</label>
+								<label htmlFor="profile-specialty" className="mb-2 block text-sm font-medium">
+									Especialidad
+								</label>
 								<Input
+									id="profile-specialty"
 									value={fields.specialty ?? ""}
 									onChange={(e) => setFields((p) => ({ ...p, specialty: e.target.value }))}
 								/>
@@ -303,15 +324,24 @@ function RoleProfileForm({
 						<>
 							<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 								<div>
-									<label className="mb-2 block text-sm font-medium">Institución</label>
+									<label htmlFor="profile-institution" className="mb-2 block text-sm font-medium">
+										Institución
+									</label>
 									<Input
+										id="profile-institution"
 										value={fields.institution ?? ""}
 										onChange={(e) => setFields((p) => ({ ...p, institution: e.target.value }))}
 									/>
 								</div>
 								<div>
-									<label className="mb-2 block text-sm font-medium">Grado académico</label>
+									<label
+										htmlFor="profile-academic-degree"
+										className="mb-2 block text-sm font-medium"
+									>
+										Grado académico
+									</label>
 									<Input
+										id="profile-academic-degree"
 										value={fields.academic_degree ?? ""}
 										onChange={(e) =>
 											setFields((p) => ({
@@ -323,22 +353,50 @@ function RoleProfileForm({
 								</div>
 							</div>
 							{existing && "reputation_credits" in existing.profile && (
-								<dl className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+								<dl className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
 									<div>
 										<dt className="text-muted-foreground">Reputación</dt>
 										<dd>{existing.profile.reputation_credits}</dd>
+									</div>
+									<div>
+										<dt className="text-muted-foreground">Discrepancias ganadas</dt>
+										<dd>{existing.profile.discrepancies_won}</dd>
+									</div>
+									<div>
+										<dt className="text-muted-foreground">Discrepancias perdidas</dt>
+										<dd>{existing.profile.discrepancies_lost}</dd>
+									</div>
+									<div>
+										<dt className="text-muted-foreground">Fuentes propuestas</dt>
+										<dd>{existing.profile.proposed_sources}</dd>
+									</div>
+									<div>
+										<dt className="text-muted-foreground">Rechazadas por pertinencia</dt>
+										<dd>{existing.profile.sources_rejected_relevance}</dd>
+									</div>
+									<div>
+										<dt className="text-muted-foreground">Rechazadas por técnica</dt>
+										<dd>{existing.profile.sources_rejected_technical}</dd>
 									</div>
 									<div>
 										<dt className="text-muted-foreground">Informes descargados</dt>
 										<dd>{existing.profile.downloaded_reports}</dd>
 									</div>
 									<div>
+										<dt className="text-muted-foreground">Solicitudes abandonadas</dt>
+										<dd>{existing.profile.abandoned_requests}</dd>
+									</div>
+									<div>
 										<dt className="text-muted-foreground">Solicitudes creadas</dt>
 										<dd>{existing.profile.created_requests}</dd>
 									</div>
 									<div>
-										<dt className="text-muted-foreground">Discrepancias ganadas</dt>
-										<dd>{existing.profile.discrepancies_won}</dd>
+										<dt className="text-muted-foreground">Última actividad</dt>
+										<dd>
+											{existing.profile.last_activity
+												? new Date(existing.profile.last_activity).toLocaleString("es-ES")
+												: "—"}
+										</dd>
 									</div>
 								</dl>
 							)}
@@ -348,22 +406,36 @@ function RoleProfileForm({
 					{roleCode === "GES-I" && (
 						<div className="space-y-3">
 							<div>
-								<label className="mb-2 block text-sm font-medium">
+								<label htmlFor="profile-taxonomies" className="mb-2 block text-sm font-medium">
 									Taxonomías gestionadas (JSON)
 								</label>
 								<Textarea
+									id="profile-taxonomies"
 									value={taxonomies}
 									onChange={(e) => setTaxonomies(e.target.value)}
 									rows={3}
 								/>
 							</div>
 							<div>
-								<label className="mb-2 block text-sm font-medium">Fuentes asignadas (JSON)</label>
-								<Textarea value={sources} onChange={(e) => setSources(e.target.value)} rows={3} />
+								<label htmlFor="profile-sources" className="mb-2 block text-sm font-medium">
+									Fuentes asignadas (JSON)
+								</label>
+								<Textarea
+									id="profile-sources"
+									value={sources}
+									onChange={(e) => setSources(e.target.value)}
+									rows={3}
+								/>
 							</div>
 							<div>
-								<label className="mb-2 block text-sm font-medium">Nivel de normalización</label>
+								<label
+									htmlFor="profile-normalization-level"
+									className="mb-2 block text-sm font-medium"
+								>
+									Nivel de normalización
+								</label>
 								<Input
+									id="profile-normalization-level"
 									value={fields.normalization_level ?? ""}
 									onChange={(e) =>
 										setFields((p) => ({
@@ -379,8 +451,11 @@ function RoleProfileForm({
 					{roleCode === "COM-C" && (
 						<div className="space-y-3">
 							<div>
-								<label className="mb-2 block text-sm font-medium">Líneas editoriales</label>
+								<label htmlFor="profile-editorial-lines" className="mb-2 block text-sm font-medium">
+									Líneas editoriales
+								</label>
 								<Textarea
+									id="profile-editorial-lines"
 									value={fields.editorial_lines ?? ""}
 									onChange={(e) =>
 										setFields((p) => ({
@@ -392,8 +467,14 @@ function RoleProfileForm({
 								/>
 							</div>
 							<div>
-								<label className="mb-2 block text-sm font-medium">Nivel de validación</label>
+								<label
+									htmlFor="profile-validation-level"
+									className="mb-2 block text-sm font-medium"
+								>
+									Nivel de validación
+								</label>
 								<Input
+									id="profile-validation-level"
 									value={fields.validation_level ?? ""}
 									onChange={(e) =>
 										setFields((p) => ({

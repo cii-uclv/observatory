@@ -10,7 +10,7 @@ export default function RolesTeaser() {
 					<p className="text-primary font-mono text-[0.66rem] tracking-[0.16em] uppercase">
 						Roles del sistema
 					</p>
-					<h2 className="font-display mt-5 text-3xl font-bold tracking-[-0.03em] text-balance text-neutral-100 md:text-4xl">
+					<h2 className="font-display text-foreground mt-5 text-3xl font-bold tracking-[-0.03em] text-balance md:text-4xl">
 						Quién hace qué en el Observatorio
 					</h2>
 					<p className="mt-4 leading-relaxed text-neutral-400">
