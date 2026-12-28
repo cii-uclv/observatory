@@ -7,7 +7,7 @@ import { Badge, Button, Card, Checkbox, Input, Label, Select, Textarea } from "@
 import { useRoles } from "../hooks";
 import type { BackendRole } from "../types";
 
-import { RolePermissionsPanel } from "./RolePermissionsPanel";
+import { RolePermissionsDialog } from "./RolePermissionsDialog";
 
 const PAGE_SIZE = 10;
 
@@ -122,37 +122,51 @@ export function RolesManager() {
 				<h2 className="mb-4 text-lg font-semibold">
 					{editing ? `Editar rol ${editing.code}` : "Nuevo rol"}
 				</h2>
-				<form onSubmit={handleSubmit} className="space-y-3">
-					<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-						<div>
-							<label className="mb-2 block text-sm font-medium">Código</label>
-							<Input
-								value={form.code}
-								onChange={(e) => setForm((p) => ({ ...p, code: e.target.value }))}
-								placeholder="ADM-S"
-							/>
+				<form onSubmit={handleSubmit} className="space-y-4">
+					<fieldset className="space-y-4">
+						<legend className="text-sm font-semibold">Identificación</legend>
+						<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+							<div className="space-y-2">
+								<Label htmlFor="role-code">Código</Label>
+								<Input
+									id="role-code"
+									value={form.code}
+									onChange={(e) => setForm((p) => ({ ...p, code: e.target.value }))}
+									placeholder="ADM-S"
+								/>
+							</div>
+							<div className="space-y-2">
+								<Label htmlFor="role-full-name">Nombre completo</Label>
+								<Input
+									id="role-full-name"
+									value={form.full_name}
+									onChange={(e) => setForm((p) => ({ ...p, full_name: e.target.value }))}
+								/>
+							</div>
 						</div>
-						<div>
-							<label className="mb-2 block text-sm font-medium">Nombre completo</label>
-							<Input
-								value={form.full_name}
-								onChange={(e) => setForm((p) => ({ ...p, full_name: e.target.value }))}
-							/>
-						</div>
-						<div>
-							<label className="mb-2 block text-sm font-medium">Descripción</label>
+						<div className="space-y-2">
+							<Label htmlFor="role-description">Descripción</Label>
 							<Textarea
+								id="role-description"
 								value={form.description}
 								onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
 								rows={2}
 							/>
 						</div>
-						<div>
-							<label className="mb-2 block text-sm font-medium">Orden</label>
+					</fieldset>
+
+					<div className="border-border border-t" />
+
+					<fieldset className="space-y-4">
+						<legend className="text-sm font-semibold">Jerarquía y estado</legend>
+						<div className="max-w-xs space-y-2">
+							<Label htmlFor="role-display-order">Orden de jerarquía</Label>
 							<Input
+								id="role-display-order"
 								type="number"
 								min={0}
 								value={form.display_order}
+								aria-describedby="role-display-order-hint"
 								onChange={(e) =>
 									setForm((p) => ({
 										...p,
@@ -160,24 +174,27 @@ export function RolesManager() {
 									}))
 								}
 							/>
+							<p id="role-display-order-hint" className="text-muted-foreground text-xs">
+								Menor número = mayor jerarquía (0 por defecto).
+							</p>
 						</div>
-					</div>
-					<div className="flex flex-wrap gap-5">
-						<Checkbox
-							id="role-is-active"
-							label="Activo"
-							description="Visible y utilizable en el sistema."
-							checked={form.is_active}
-							onChange={(e) => setForm((p) => ({ ...p, is_active: e.target.checked }))}
-						/>
-						<Checkbox
-							id="role-is-assignable"
-							label="Asignable"
-							description="Puede asignarse a usuarios."
-							checked={form.is_assignable}
-							onChange={(e) => setForm((p) => ({ ...p, is_assignable: e.target.checked }))}
-						/>
-					</div>
+						<div className="flex flex-wrap gap-5">
+							<Checkbox
+								id="role-is-active"
+								label="Activo"
+								description="Visible y utilizable en el sistema."
+								checked={form.is_active}
+								onChange={(e) => setForm((p) => ({ ...p, is_active: e.target.checked }))}
+							/>
+							<Checkbox
+								id="role-is-assignable"
+								label="Asignable"
+								description="Puede asignarse a usuarios."
+								checked={form.is_assignable}
+								onChange={(e) => setForm((p) => ({ ...p, is_assignable: e.target.checked }))}
+							/>
+						</div>
+					</fieldset>
 					{error && (
 						<p className="text-destructive text-sm" role="alert">
 							{error}
@@ -344,10 +361,15 @@ export function RolesManager() {
 			</Card>
 
 			{permissionsRole && (
-				<RolePermissionsPanel
+				<RolePermissionsDialog
 					key={permissionsRole.role_id}
 					roleId={permissionsRole.role_id}
-					roleLabel={`${permissionsRole.code} — ${permissionsRole.full_name}`}
+					roleCode={permissionsRole.code}
+					roleName={permissionsRole.full_name}
+					open
+					onOpenChange={(open) => {
+						if (!open) setPermissionsRole(null);
+					}}
 				/>
 			)}
 		</div>

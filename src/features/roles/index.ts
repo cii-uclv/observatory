@@ -10,7 +10,7 @@ export {
 	CapabilityMatrix,
 	PermisosManager,
 	RoleCard,
-	RolePermissionsPanel,
+	RolePermissionsDialog,
 	RoleSection,
 	RolesHero,
 	RolesIndex,
