@@ -242,6 +242,21 @@ describe("admin-users components (SSR)", () => {
 		expect(html).not.toContain("conservar la contraseña actual");
 	});
 
+	it("renders extra creation content before the submit actions", () => {
+		const html = renderToStaticMarkup(
+			<UserForm
+				mode="create"
+				cancelHref="/panel/administracion/usuarios"
+				onSubmit={async () => undefined}
+			>
+				<p>Asignación inicial de rol</p>
+			</UserForm>
+		);
+
+		expect(html).toContain("Asignación inicial de rol");
+		expect(html.indexOf("Asignación inicial de rol")).toBeLessThan(html.indexOf("Crear usuario"));
+	});
+
 	it("renders password as optional in edit mode", () => {
 		const html = renderToStaticMarkup(
 			<UserForm

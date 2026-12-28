@@ -4,6 +4,7 @@
  * Administración de cuentas desde el panel de administración.
  */
 
+export { CreateUserWithRoles } from "./components/CreateUserWithRoles";
 export { DeleteUserDialog } from "./components/DeleteUserDialog";
 export { UserCard } from "./components/UserCard";
 export { UserDetail } from "./components/UserDetail";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useForm, type UseFormRegisterReturn } from "react-hook-form";
 import Link from "next/link";
 
@@ -17,6 +17,8 @@ interface UserFormProps {
 	initialData?: AdminUser;
 	cancelHref: string;
 	onSubmit: (values: AdminUserFormValues) => Promise<void>;
+	children?: ReactNode;
+	validateBeforeSubmit?: () => string | null;
 }
 
 interface FieldProps {
@@ -93,7 +95,14 @@ function initialValues(initialData?: AdminUser): AdminUserFormValues {
 	};
 }
 
-export function UserForm({ mode, initialData, cancelHref, onSubmit }: UserFormProps) {
+export function UserForm({
+	mode,
+	initialData,
+	cancelHref,
+	onSubmit,
+	children,
+	validateBeforeSubmit,
+}: UserFormProps) {
 	const schema = mode === "create" ? createAdminUserSchema : updateAdminUserSchema;
 	const {
 		register,
@@ -112,6 +121,13 @@ export function UserForm({ mode, initialData, cancelHref, onSubmit }: UserFormPr
 	async function submit(values: AdminUserFormValues) {
 		setSubmitError(null);
 		clearErrors();
+		if (validateBeforeSubmit) {
+			const validationError = validateBeforeSubmit();
+			if (validationError) {
+				setSubmitError(validationError);
+				return;
+			}
+		}
 		try {
 			await onSubmit(values);
 		} catch (error) {
@@ -252,6 +268,8 @@ export function UserForm({ mode, initialData, cancelHref, onSubmit }: UserFormPr
 					) : null}
 				</div>
 			</section>
+
+			{children}
 
 			{submitError ? (
 				<p className="text-destructive text-sm" role="alert">
