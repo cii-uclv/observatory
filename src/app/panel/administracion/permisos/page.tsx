@@ -1,7 +1,5 @@
-"use client";
-
-import { PermisosManager } from "@/features/roles";
+import { redirect } from "next/navigation";
 
 export default function AdministracionPermisosPage() {
-	return <PermisosManager />;
+	redirect("/panel/administracion/usuarios");
 }

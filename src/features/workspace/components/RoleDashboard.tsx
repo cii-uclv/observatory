@@ -36,21 +36,25 @@ const ADMIN_LINKS = [
 		href: "/panel/administracion/usuarios",
 		label: "Usuarios",
 		description: "Consulta y administra las cuentas del sistema.",
+		visible: true,
 	},
 	{
 		href: "/panel/administracion/roles",
 		label: "Roles",
 		description: "Gestiona los roles del sistema y su información general.",
+		visible: false,
 	},
 	{
 		href: "/panel/administracion/permisos",
 		label: "Permisos",
 		description: "Administra el catálogo de permisos atómicos y su asignación.",
+		visible: false,
 	},
 	{
 		href: "/panel/administracion/asignaciones",
 		label: "Asignaciones",
 		description: "Asigna roles a usuarios y gestiona sus perfiles satélite.",
+		visible: true,
 	},
 ];
 
@@ -107,11 +111,11 @@ export function RoleDashboard() {
 							Administración
 						</h2>
 						<p className="text-muted-foreground text-sm">
-							Gestiona usuarios, roles, permisos y asignaciones de la plataforma.
+							Gestiona usuarios y asignaciones de la plataforma.
 						</p>
 					</div>
 					<div className="grid gap-4 md:grid-cols-2">
-						{ADMIN_LINKS.map((link) => (
+						{ADMIN_LINKS.filter((link) => link.visible).map((link) => (
 							<Link
 								key={link.href}
 								href={link.href}

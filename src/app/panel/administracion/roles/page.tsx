@@ -1,7 +1,5 @@
-"use client";
-
-import { RolesManager } from "@/features/roles";
+import { redirect } from "next/navigation";
 
 export default function AdministracionRolesPage() {
-	return <RolesManager />;
+	redirect("/panel/administracion/usuarios");
 }

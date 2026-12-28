@@ -13,7 +13,7 @@ export default function AdministracionLayout({ children }: { children: ReactNode
 		<div className="space-y-6">
 			<PageHeader
 				title="Administración"
-				description="Gestiona roles, permisos, asignaciones y usuarios del Observatorio."
+				description="Gestiona usuarios y asignaciones del Observatorio."
 				meta={
 					<>
 						<span>Rol activo:</span>
