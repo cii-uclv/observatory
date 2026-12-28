@@ -15,7 +15,7 @@ test.describe("Registro de usuarios", () => {
 
 		await registerViaUi(page, user);
 
-		await expect(page).toHaveURL(new RegExp(`/${user.username}$`));
+		await expect(page).toHaveURL(new RegExp(`/perfil/${user.username}$`));
 		await expect(page.getByRole("heading", { name: "Mi perfil" })).toBeVisible();
 		await expect(
 			page.getByRole("heading", { name: `${user.firstName} ${user.lastName}` })
@@ -135,7 +135,7 @@ test.describe("Registro de usuarios", () => {
 		});
 		await submitRegister(page);
 
-		await expect(page).toHaveURL(new RegExp(`/${user.username}$`));
+		await expect(page).toHaveURL(new RegExp(`/perfil/${user.username}$`));
 		await expect(page.getByRole("main").getByText(`@${user.username}`)).toBeVisible();
 		await expect(page.getByText(user.email)).toBeVisible();
 		await expect(
@@ -192,7 +192,7 @@ test.describe("Registro de usuarios", () => {
 			"true"
 		);
 
-		await expect(page).toHaveURL(new RegExp(`/${user.username}$`));
+		await expect(page).toHaveURL(new RegExp(`/perfil/${user.username}$`));
 		await expect.poll(() => signupRequests).toBe(1);
 	});
 

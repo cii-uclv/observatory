@@ -34,11 +34,11 @@ describe("buildLoginPath", () => {
 
 describe("buildProfilePath", () => {
 	it("encodes reserved URL characters in usernames", () => {
-		expect(buildProfilePath("user#name")).toBe("/user%23name");
-		expect(buildProfilePath("user?name")).toBe("/user%3Fname");
+		expect(buildProfilePath("user#name")).toBe("/perfil/user%23name");
+		expect(buildProfilePath("user?name")).toBe("/perfil/user%3Fname");
 	});
 
 	it("keeps simple usernames unchanged", () => {
-		expect(buildProfilePath("e2e_user")).toBe("/e2e_user");
+		expect(buildProfilePath("e2e_user")).toBe("/perfil/e2e_user");
 	});
 });

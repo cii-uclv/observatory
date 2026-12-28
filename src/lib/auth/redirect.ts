@@ -57,5 +57,5 @@ export function buildLoginPath(next?: string | null, options: BuildLoginPathOpti
  * fragment or query string.
  */
 export function buildProfilePath(username: string): string {
-	return `/${encodeURIComponent(username)}`;
+	return `/perfil/${encodeURIComponent(username)}`;
 }

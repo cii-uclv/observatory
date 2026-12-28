@@ -16,7 +16,7 @@ test.describe("Perfil del usuario", () => {
 
 		const me = await getCurrentUserViaApi(context.request);
 
-		await page.goto(`/${user.username}`);
+		await page.goto(`/perfil/${user.username}`);
 
 		await expect(page.getByRole("heading", { name: "Mi perfil" })).toBeVisible();
 		await expect(
@@ -34,7 +34,7 @@ test.describe("Perfil del usuario", () => {
 		await signUpViaApi(context.request, user);
 		await loginViaApi(context.request, user);
 
-		await page.goto(`/${user.username}`);
+		await page.goto(`/perfil/${user.username}`);
 
 		await expect(page.getByText("Sin rol principal")).toBeVisible();
 		await expect(page.getByText("Administrador del Sistema")).toBeHidden();
@@ -51,13 +51,13 @@ test.describe("Perfil del usuario", () => {
 		await signUpViaApi(context.request, other);
 		await loginViaApi(context.request, owner);
 
-		await page.goto(`/${other.username}`);
+		await page.goto(`/perfil/${other.username}`);
 
-		await expect(page).toHaveURL(new RegExp(`/${owner.username}$`));
+		await expect(page).toHaveURL(new RegExp(`/perfil/${owner.username}$`));
 	});
 
 	test("PRF-04 sin sesión el perfil muestra la alerta de invitado", async ({ page }) => {
-		await page.goto("/usuario-invitado-e2e");
+		await page.goto("/perfil/usuario-invitado-e2e");
 
 		await expect(page.getByText("No hay una sesión activa")).toBeVisible();
 		await expect(
@@ -87,7 +87,7 @@ test.describe("Perfil del usuario", () => {
 			})
 		);
 
-		await page.goto(`/${user.username}`);
+		await page.goto(`/perfil/${user.username}`);
 
 		await expect(page.getByText("No se pudo cargar el perfil")).toBeVisible();
 		await expect(page.getByRole("button", { name: "Reintentar" })).toBeVisible();
@@ -114,7 +114,7 @@ test.describe("Perfil del usuario", () => {
 			})
 		);
 
-		await page.goto(`/${user.username}`);
+		await page.goto(`/perfil/${user.username}`);
 
 		await expect(page.getByText("No se pudo cargar el perfil")).toBeVisible();
 		await expect(

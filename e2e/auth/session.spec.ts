@@ -14,7 +14,7 @@ test.describe("Sesión, access token y refresh", () => {
 		await signUpViaApi(context.request, user);
 		await loginViaApi(context.request, user);
 
-		await page.goto(`/${user.username}`);
+		await page.goto(`/perfil/${user.username}`);
 		await expect(page.getByRole("heading", { name: "Mi perfil" })).toBeVisible();
 		await expect(page.getByRole("button", { name: /Menú de usuario de/ })).toBeVisible();
 
@@ -23,7 +23,7 @@ test.describe("Sesión, access token y refresh", () => {
 
 		const secondPage = await context.newPage();
 
-		await secondPage.goto(`/${user.username}`);
+		await secondPage.goto(`/perfil/${user.username}`);
 		await expect(secondPage.getByRole("heading", { name: "Mi perfil" })).toBeVisible();
 		await expect(secondPage.getByRole("button", { name: /Menú de usuario de/ })).toBeVisible();
 
@@ -52,7 +52,7 @@ test.describe("Sesión, access token y refresh", () => {
 				response.status() === 200
 		);
 
-		await page.goto(`/${user.username}`);
+		await page.goto(`/perfil/${user.username}`);
 
 		const refresh = await refreshResponse;
 
@@ -83,7 +83,7 @@ test.describe("Sesión, access token y refresh", () => {
 				response.status() === 200
 		);
 
-		await page.goto(`/${user.username}`);
+		await page.goto(`/perfil/${user.username}`);
 		await refreshResponse;
 
 		const after = await getAuthCookies(context);
@@ -108,7 +108,7 @@ test.describe("Sesión, access token y refresh", () => {
 			}
 		});
 
-		await page.goto("/no-existe-e2e");
+		await page.goto("/perfil/no-existe-e2e");
 
 		await expect(page.getByText("No hay una sesión activa")).toBeVisible();
 		await expect(page.getByRole("link", { name: "Iniciar sesión" }).first()).toBeVisible();
@@ -122,7 +122,7 @@ test.describe("Sesión, access token y refresh", () => {
 		context,
 	}) => {
 		await corruptAuthCookies(context);
-		await page.goto("/no-existe-e2e");
+		await page.goto("/perfil/no-existe-e2e");
 
 		await expect(page.getByText("No hay una sesión activa")).toBeVisible();
 		await expect(page.getByText("Mi perfil")).toBeVisible();
@@ -166,7 +166,7 @@ test.describe("Sesión, access token y refresh", () => {
 			})
 		);
 
-		await page.goto(`/${user.username}`);
+		await page.goto(`/perfil/${user.username}`);
 
 		await expect(page.getByText("No se pudo cargar el perfil")).toBeVisible();
 		await expect(page.getByRole("button", { name: "Reintentar" })).toBeVisible();

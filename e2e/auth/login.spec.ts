@@ -251,7 +251,7 @@ test.describe("Login de usuarios", () => {
 		await expect(page.getByRole("menuitem", { name: "Mi perfil" })).toBeVisible();
 		await page.getByRole("menuitem", { name: "Mi perfil" }).click();
 
-		await expect(page).toHaveURL(`${BASE_URL}/${user.username}`);
+		await expect(page).toHaveURL(`${BASE_URL}/perfil/${user.username}`);
 		await expect(page.getByRole("heading", { name: "Mi perfil" })).toBeVisible();
 	});
 });
