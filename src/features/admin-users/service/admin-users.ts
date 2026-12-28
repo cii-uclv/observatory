@@ -53,7 +53,7 @@ function toUserRoleParams(
 }
 
 export async function listAdminUsers(filters?: AdminUserFilters): Promise<AdminUserPage> {
-	const envelope = await defaultClient.get<Envelope<AdminUserPage>>(`${API_ENDPOINTS.USERS}/`, {
+	const envelope = await defaultClient.get<Envelope<AdminUserPage>>(API_ENDPOINTS.USERS.LIST, {
 		params: toUserParams(filters),
 		raw: true,
 	});
@@ -62,19 +62,19 @@ export async function listAdminUsers(filters?: AdminUserFilters): Promise<AdminU
 }
 
 export async function getAdminUser(id: number): Promise<AdminUser> {
-	return defaultClient.get<AdminUser>(`${API_ENDPOINTS.USERS}/${id}/`);
+	return defaultClient.get<AdminUser>(API_ENDPOINTS.USERS.DETAIL(id));
 }
 
 export async function createAdminUser(data: CreateAdminUserInput): Promise<AdminUser> {
-	return defaultClient.post<AdminUser>(`${API_ENDPOINTS.USERS}/`, data);
+	return defaultClient.post<AdminUser>(API_ENDPOINTS.USERS.LIST, data);
 }
 
 export async function updateAdminUser(id: number, data: UpdateAdminUserInput): Promise<AdminUser> {
-	return defaultClient.patch<AdminUser>(`${API_ENDPOINTS.USERS}/${id}/`, data);
+	return defaultClient.patch<AdminUser>(API_ENDPOINTS.USERS.DETAIL(id), data);
 }
 
 export async function deleteAdminUser(id: number): Promise<void> {
-	await defaultClient.delete<void>(`${API_ENDPOINTS.USERS}/${id}/`);
+	await defaultClient.delete<void>(API_ENDPOINTS.USERS.DETAIL(id));
 }
 
 export async function listAdminUserRoles(
@@ -82,7 +82,7 @@ export async function listAdminUserRoles(
 	filters?: AdminUserRoleFilters
 ): Promise<AdminUserRolePage> {
 	const envelope = await defaultClient.get<Envelope<AdminUserRolePage>>(
-		`${API_ENDPOINTS.USERS}/${userId}/roles/`,
+		API_ENDPOINTS.USERS.ROLES(userId),
 		{ params: toUserRoleParams(filters), raw: true }
 	);
 

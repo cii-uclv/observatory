@@ -66,3 +66,5 @@ jobs:
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
+        env:
+          API_URL: http://localhost:8000

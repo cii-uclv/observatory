@@ -47,7 +47,7 @@ export async function listUserRoleAssignments(
 ): Promise<UserRoleAssignmentPage> {
 	try {
 		const envelope = await defaultClient.get<Envelope<UserRoleAssignmentPage>>(
-			`${API_ENDPOINTS.USER_ROLES}/`,
+			API_ENDPOINTS.USER_ROLES.LIST,
 			{ params: toParams(filters), raw: true }
 		);
 
@@ -66,7 +66,7 @@ export async function listUserRoleAssignments(
 
 export async function getUserRoleAssignment(id: number): Promise<UserRoleAssignment> {
 	try {
-		return defaultClient.get<UserRoleAssignment>(`${API_ENDPOINTS.USER_ROLES}/${id}/`);
+		return defaultClient.get<UserRoleAssignment>(API_ENDPOINTS.USER_ROLES.DETAIL(id));
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 404) {
 			throw new Error("Asignación no encontrada");
@@ -79,7 +79,7 @@ export async function createUserRoleAssignment(
 	data: UserRoleAssignmentCreate
 ): Promise<UserRoleAssignment[]> {
 	try {
-		return defaultClient.post<UserRoleAssignment[]>(`${API_ENDPOINTS.USER_ROLES}/`, data);
+		return defaultClient.post<UserRoleAssignment[]>(API_ENDPOINTS.USER_ROLES.LIST, data);
 	} catch (error) {
 		if (error instanceof ApiError) {
 			console.error("Error creating user-role assignment:", {
@@ -97,7 +97,7 @@ export async function updateUserRoleAssignment(
 	data: UserRoleAssignmentUpdate
 ): Promise<UserRoleAssignment> {
 	try {
-		return defaultClient.patch<UserRoleAssignment>(`${API_ENDPOINTS.USER_ROLES}/${id}/`, data);
+		return defaultClient.patch<UserRoleAssignment>(API_ENDPOINTS.USER_ROLES.DETAIL(id), data);
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 404) {
 			throw new Error("Asignación no encontrada");
@@ -114,7 +114,7 @@ export async function deleteUserRoleAssignment(
 		const body: UserRoleRevokeInput = reason ? { reason } : {};
 		return defaultClient.request<UserRoleAssignment>(
 			"DELETE",
-			`${API_ENDPOINTS.USER_ROLES}/${id}/`,
+			API_ENDPOINTS.USER_ROLES.DETAIL(id),
 			body
 		);
 	} catch (error) {
@@ -131,7 +131,7 @@ export async function listUserRolesByUser(
 ): Promise<UserRoleAssignmentPage> {
 	try {
 		const envelope = await defaultClient.get<Envelope<UserRoleAssignmentPage>>(
-			`${API_ENDPOINTS.USERS}/${userId}/roles/`,
+			API_ENDPOINTS.USERS.ROLES(userId),
 			{ params: toParams(filters), raw: true }
 		);
 
@@ -151,7 +151,7 @@ export async function listUserRolesByUser(
 export async function listUserOptions(search?: string): Promise<UserOption[]> {
 	const trimmed = search?.trim();
 	const envelope = await defaultClient.get<Envelope<PaginatedResponse<UserOption>>>(
-		`${API_ENDPOINTS.USERS}/`,
+		API_ENDPOINTS.USERS.LIST,
 		{
 			params: {
 				search: trimmed || undefined,
@@ -165,7 +165,7 @@ export async function listUserOptions(search?: string): Promise<UserOption[]> {
 }
 
 export async function getUserOption(id: number): Promise<UserOption> {
-	return defaultClient.get<UserOption>(`${API_ENDPOINTS.USERS}/${id}/`);
+	return defaultClient.get<UserOption>(API_ENDPOINTS.USERS.DETAIL(id));
 }
 
 export async function listRoleOptions(options?: {
@@ -181,7 +181,7 @@ export async function listRoleOptions(options?: {
 	if (options?.assignableOnly) params.is_assignable = true;
 
 	const envelope = await defaultClient.get<Envelope<PaginatedResponse<RoleOption>>>(
-		`${API_ENDPOINTS.ROLES}/`,
+		API_ENDPOINTS.ROLES.LIST,
 		{ params, raw: true }
 	);
 

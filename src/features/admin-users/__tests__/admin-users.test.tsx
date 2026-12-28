@@ -172,7 +172,7 @@ describe("admin-users service", () => {
 
 		expect(result).toEqual(page);
 		expect(getSpy).toHaveBeenCalledWith(
-			"/users/",
+			"/users",
 			expect.objectContaining({
 				raw: true,
 				params: {
@@ -211,7 +211,7 @@ describe("admin-users service", () => {
 		});
 
 		expect(getSpy).toHaveBeenCalledWith(
-			"/users/7/roles/",
+			"/users/7/roles",
 			expect.objectContaining({
 				raw: true,
 				params: {

@@ -45,7 +45,7 @@ describe("user-roles service filters", () => {
 		});
 
 		expect(getSpy).toHaveBeenCalledWith(
-			"/user-roles/",
+			"/user-roles",
 			expect.objectContaining({
 				raw: true,
 				params: {
@@ -73,7 +73,7 @@ describe("user-roles service filters", () => {
 		await listUserRolesByUser(12, { temporal_status: "VENCIDO", page: 1 });
 
 		expect(getSpy).toHaveBeenCalledWith(
-			"/users/12/roles/",
+			"/users/12/roles",
 			expect.objectContaining({
 				raw: true,
 				params: { temporal_status: "VENCIDO", page: 1 },
@@ -92,7 +92,7 @@ describe("user-roles service filters", () => {
 		await listUserOptions("  ana  ");
 
 		expect(getSpy).toHaveBeenCalledWith(
-			"/users/",
+			"/users",
 			expect.objectContaining({
 				raw: true,
 				params: { search: "ana", page_size: 100 },
@@ -111,7 +111,7 @@ describe("user-roles service filters", () => {
 		await listRoleOptions({ assignableOnly: true });
 
 		expect(getSpy).toHaveBeenCalledWith(
-			"/roles/",
+			"/roles",
 			expect.objectContaining({
 				raw: true,
 				params: { is_active: true, is_assignable: true, page_size: 100 },
@@ -121,7 +121,7 @@ describe("user-roles service filters", () => {
 		await listRoleOptions();
 
 		expect(getSpy).toHaveBeenLastCalledWith(
-			"/roles/",
+			"/roles",
 			expect.objectContaining({
 				raw: true,
 				params: { is_active: true, page_size: 100 },

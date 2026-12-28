@@ -50,7 +50,7 @@ export async function listRoles(
 ): Promise<BackendPaginated<BackendRole>> {
 	try {
 		const envelope = await defaultClient.get<Envelope<BackendPaginated<BackendRole>>>(
-			`${API_ENDPOINTS.ROLES}/`,
+			API_ENDPOINTS.ROLES.LIST,
 			{ params: toParams(filters), raw: true }
 		);
 
@@ -69,7 +69,7 @@ export async function listRoles(
 
 export async function getRole(id: number): Promise<BackendRole> {
 	try {
-		return defaultClient.get<BackendRole>(`${API_ENDPOINTS.ROLES}/${id}/`);
+		return defaultClient.get<BackendRole>(API_ENDPOINTS.ROLES.DETAIL(id));
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 404) {
 			throw new Error("Rol no encontrado");
@@ -80,7 +80,7 @@ export async function getRole(id: number): Promise<BackendRole> {
 
 export async function createRole(data: BackendRoleCreate): Promise<BackendRole> {
 	try {
-		return defaultClient.post<BackendRole>(`${API_ENDPOINTS.ROLES}/`, data);
+		return defaultClient.post<BackendRole>(API_ENDPOINTS.ROLES.LIST, data);
 	} catch (error) {
 		if (error instanceof ApiError) {
 			console.error("Error creating role:", {
@@ -95,7 +95,7 @@ export async function createRole(data: BackendRoleCreate): Promise<BackendRole> 
 
 export async function updateRole(id: number, data: BackendRoleUpdate): Promise<BackendRole> {
 	try {
-		return defaultClient.put<BackendRole>(`${API_ENDPOINTS.ROLES}/${id}/`, data);
+		return defaultClient.put<BackendRole>(API_ENDPOINTS.ROLES.DETAIL(id), data);
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 404) {
 			throw new Error("Rol no encontrado");
@@ -106,7 +106,7 @@ export async function updateRole(id: number, data: BackendRoleUpdate): Promise<B
 
 export async function deleteRole(id: number): Promise<void> {
 	try {
-		await defaultClient.delete(`${API_ENDPOINTS.ROLES}/${id}/`);
+		await defaultClient.delete(API_ENDPOINTS.ROLES.DETAIL(id));
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 404) {
 			throw new Error("Rol no encontrado");
@@ -121,7 +121,7 @@ export async function deleteRole(id: number): Promise<void> {
 
 export async function listRolePermissions(id: number): Promise<BackendPermiso[]> {
 	try {
-		return defaultClient.get<BackendPermiso[]>(`${API_ENDPOINTS.ROLES}/${id}/permisos/`);
+		return defaultClient.get<BackendPermiso[]>(API_ENDPOINTS.ROLES.PERMISOS(id));
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 404) {
 			throw new Error("Rol no encontrado");
@@ -135,7 +135,7 @@ export async function assignRolePermissions(
 	permissionIds: number[]
 ): Promise<BackendPermiso[]> {
 	const data: BackendPermissionsInput = { permission_ids: permissionIds };
-	return defaultClient.post<BackendPermiso[]>(`${API_ENDPOINTS.ROLES}/${id}/permisos/`, data);
+	return defaultClient.post<BackendPermiso[]>(API_ENDPOINTS.ROLES.PERMISOS(id), data);
 }
 
 export async function revokeRolePermissions(
@@ -143,11 +143,7 @@ export async function revokeRolePermissions(
 	permissionIds: number[]
 ): Promise<BackendPermiso[]> {
 	const data: BackendPermissionsInput = { permission_ids: permissionIds };
-	return defaultClient.request<BackendPermiso[]>(
-		"DELETE",
-		`${API_ENDPOINTS.ROLES}/${id}/permisos/`,
-		data
-	);
+	return defaultClient.request<BackendPermiso[]>("DELETE", API_ENDPOINTS.ROLES.PERMISOS(id), data);
 }
 
 export async function syncRolePermissions(
@@ -155,7 +151,7 @@ export async function syncRolePermissions(
 	permissionIds: number[]
 ): Promise<BackendPermiso[]> {
 	const data: BackendPermissionsInput = { permission_ids: permissionIds };
-	return defaultClient.put<BackendPermiso[]>(`${API_ENDPOINTS.ROLES}/${id}/permisos/`, data);
+	return defaultClient.put<BackendPermiso[]>(API_ENDPOINTS.ROLES.PERMISOS(id), data);
 }
 
 // ---------------------------------------------------------------------------
@@ -173,7 +169,7 @@ export async function listPermisos(
 		if (filters?.page_size !== undefined) params.page_size = filters.page_size;
 
 		const envelope = await defaultClient.get<Envelope<BackendPaginated<BackendPermiso>>>(
-			`${API_ENDPOINTS.ROLE_PERMISOS}/`,
+			API_ENDPOINTS.ROLE_PERMISOS.LIST,
 			{ params, raw: true }
 		);
 
@@ -192,7 +188,7 @@ export async function listPermisos(
 
 export async function getPermiso(id: number): Promise<BackendPermiso> {
 	try {
-		return defaultClient.get<BackendPermiso>(`${API_ENDPOINTS.ROLE_PERMISOS}/${id}/`);
+		return defaultClient.get<BackendPermiso>(API_ENDPOINTS.ROLE_PERMISOS.DETAIL(id));
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 404) {
 			throw new Error("Permiso no encontrado");
@@ -203,7 +199,7 @@ export async function getPermiso(id: number): Promise<BackendPermiso> {
 
 export async function createPermiso(data: BackendPermisoCreate): Promise<BackendPermiso> {
 	try {
-		return defaultClient.post<BackendPermiso>(`${API_ENDPOINTS.ROLE_PERMISOS}/`, data);
+		return defaultClient.post<BackendPermiso>(API_ENDPOINTS.ROLE_PERMISOS.LIST, data);
 	} catch (error) {
 		if (error instanceof ApiError) {
 			console.error("Error creating permiso:", {
@@ -221,7 +217,7 @@ export async function updatePermiso(
 	data: BackendPermisoUpdate
 ): Promise<BackendPermiso> {
 	try {
-		return defaultClient.put<BackendPermiso>(`${API_ENDPOINTS.ROLE_PERMISOS}/${id}/`, data);
+		return defaultClient.put<BackendPermiso>(API_ENDPOINTS.ROLE_PERMISOS.DETAIL(id), data);
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 404) {
 			throw new Error("Permiso no encontrado");
@@ -232,7 +228,7 @@ export async function updatePermiso(
 
 export async function deletePermiso(id: number): Promise<void> {
 	try {
-		await defaultClient.delete(`${API_ENDPOINTS.ROLE_PERMISOS}/${id}/`);
+		await defaultClient.delete(API_ENDPOINTS.ROLE_PERMISOS.DETAIL(id));
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 404) {
 			throw new Error("Permiso no encontrado");

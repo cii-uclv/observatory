@@ -19,7 +19,7 @@ import type {
 
 export async function getUserRoleProfiles(userId: number): Promise<UserRoleProfileList> {
 	try {
-		return defaultClient.get<UserRoleProfileList>(`${API_ENDPOINTS.USER_ROLE_PROFILES}/${userId}/`);
+		return defaultClient.get<UserRoleProfileList>(API_ENDPOINTS.USER_ROLES.PROFILES(userId));
 	} catch (error) {
 		if (error instanceof ApiError) {
 			console.error("Error fetching user role profiles:", {
@@ -37,9 +37,7 @@ export async function getUserRoleProfile(
 	roleCode: ProfileRoleCode
 ): Promise<UserRoleProfile> {
 	try {
-		return defaultClient.get<UserRoleProfile>(
-			`${API_ENDPOINTS.USER_ROLE_PROFILES}/${userId}/${roleCode}/`
-		);
+		return defaultClient.get<UserRoleProfile>(API_ENDPOINTS.USER_ROLES.PROFILE(userId, roleCode));
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 404) {
 			throw new Error("Perfil no encontrado");
@@ -55,7 +53,7 @@ export async function createUserRoleProfile(
 ): Promise<UserRoleProfile> {
 	try {
 		return defaultClient.post<UserRoleProfile>(
-			`${API_ENDPOINTS.USER_ROLE_PROFILES}/${userId}/${roleCode}/`,
+			API_ENDPOINTS.USER_ROLES.PROFILE(userId, roleCode),
 			input
 		);
 	} catch (error) {
@@ -77,7 +75,7 @@ export async function updateUserRoleProfile(
 ): Promise<UserRoleProfile> {
 	try {
 		return defaultClient.patch<UserRoleProfile>(
-			`${API_ENDPOINTS.USER_ROLE_PROFILES}/${userId}/${roleCode}/`,
+			API_ENDPOINTS.USER_ROLES.PROFILE(userId, roleCode),
 			input
 		);
 	} catch (error) {
@@ -93,7 +91,7 @@ export async function deleteUserRoleProfile(
 	roleCode: ProfileRoleCode
 ): Promise<void> {
 	try {
-		await defaultClient.delete(`${API_ENDPOINTS.USER_ROLE_PROFILES}/${userId}/${roleCode}/`);
+		await defaultClient.delete(API_ENDPOINTS.USER_ROLES.PROFILE(userId, roleCode));
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 404) {
 			throw new Error("Perfil no encontrado");

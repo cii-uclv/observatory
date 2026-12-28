@@ -190,13 +190,23 @@ Copiar desde el repo `observatory` y ajustar según se indica.
 ```ts
 import type { NextConfig } from "next";
 
+const apiUrl = process.env.API_URL?.replace(/\/+$/, "");
+
 const nextConfig: NextConfig = {
 	reactCompiler: true,
 	async rewrites() {
+		if (!apiUrl) {
+			console.warn(
+				"[next.config] API_URL is not set; the /api proxy is disabled. " +
+					"Set API_URL in .env.local (see .env.example)."
+			);
+			return [];
+		}
+
 		return [
 			{
 				source: "/api/:path*",
-				destination: `${process.env.API_URL || "http://localhost:8000"}/api/:path*/`,
+				destination: `${apiUrl}/api/:path*/`,
 			},
 		];
 	},

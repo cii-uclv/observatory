@@ -25,6 +25,7 @@
 import { buildLoginPath } from "@/lib/auth/redirect";
 import { notifySessionExpired, notifySessionRefreshed } from "@/lib/auth/session-events";
 import { API_ENDPOINTS } from "@/lib/constants";
+import { env } from "@/lib/env";
 
 // ============================================================================
 // Types
@@ -851,9 +852,10 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
 /**
  * Default API client instance (client-side singleton).
  *
- * Uses the Next.js rewrite path (`/api`) so the browser reaches the
- * Django backend through the Next.js proxy. Authentication is handled
- * via HTTP-only cookies sent automatically with `credentials: "include"`.
+ * Uses `NEXT_PUBLIC_API_URL` (defaults to `/api`) so the browser reaches the
+ * Django backend through the Next.js proxy configured in `next.config.ts`.
+ * Authentication is handled via HTTP-only cookies sent automatically with
+ * `credentials: "include"`.
  *
  * Usage:
  * ```ts
@@ -862,11 +864,8 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
  * ```
  */
 export const defaultClient = (() => {
-	// base url , only api because of next.js rewrites, see next.config.ts
-	const baseURL = "/api";
-
 	return createApiClient({
-		baseURL,
+		baseURL: env.NEXT_PUBLIC_API_URL,
 		// Authentication is handled via HTTP-only cookies
 		// Set by the backend in login response
 		// No token management needed on frontend
