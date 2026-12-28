@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import {
 	createUserRoleAssignment,
@@ -28,6 +28,7 @@ export function useUserRoleAssignments(filters?: UserRoleAssignmentFilters) {
 		queryKey: [...USER_ROLE_ASSIGNMENTS_QUERY_KEY, filters],
 		queryFn: () => listUserRoleAssignments(filters),
 		staleTime: 60_000,
+		placeholderData: keepPreviousData,
 	});
 
 	const invalidateAll = () => {

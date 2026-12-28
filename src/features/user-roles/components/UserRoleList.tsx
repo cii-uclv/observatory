@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { Badge, Button, Checkbox, Combobox, Input, Label, Select, Textarea } from "@/components/ui";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { getApiErrorMessage } from "@/lib/api";
 
 import { useRoleOptions, useUserOption, useUserOptions, useUserRoleAssignments } from "../hooks";
@@ -54,9 +55,9 @@ export function UserRoleList({
 	onUserIdFilterChange,
 	onRoleIdFilterChange,
 }: UserRoleListProps = {}) {
-	const [search, setSearch] = useState("");
+	const [searchInput, setSearchInput] = useState("");
+	const [appliedSearch, setAppliedSearch] = useState("");
 	const [userSearch, setUserSearch] = useState("");
-	const [debouncedUserSearch, setDebouncedUserSearch] = useState("");
 	const [temporalStatus, setTemporalStatus] = useState<TemporalStatus | "">("");
 	const [ordering, setOrdering] = useState<"" | "recent" | "role_priority">("");
 	const [page, setPage] = useState(1);
@@ -70,10 +71,15 @@ export function UserRoleList({
 	const [editError, setEditError] = useState<string | null>(null);
 	const [feedback, setFeedback] = useState<string | null>(null);
 
+	const debouncedUserSearch = useDebouncedValue(userSearch.trim(), 300);
+
 	useEffect(() => {
-		const timer = setTimeout(() => setDebouncedUserSearch(userSearch.trim()), 300);
+		const timer = setTimeout(() => {
+			setAppliedSearch(searchInput.trim());
+			setPage(1);
+		}, 450);
 		return () => clearTimeout(timer);
-	}, [userSearch]);
+	}, [searchInput]);
 
 	const usersQuery = useUserOptions(debouncedUserSearch || undefined);
 	const selectedUserQuery = useUserOption(userIdFilter ?? null);
@@ -94,7 +100,7 @@ export function UserRoleList({
 	} = useUserRoleAssignments({
 		user_id: userIdFilter,
 		role_id: roleIdFilter,
-		search: search.trim() || undefined,
+		search: appliedSearch || undefined,
 		temporal_status: temporalStatus || undefined,
 		ordering: ordering || undefined,
 		page,
@@ -224,9 +230,9 @@ export function UserRoleList({
 	}
 
 	function resetFilters() {
-		setSearch("");
+		setSearchInput("");
+		setAppliedSearch("");
 		setUserSearch("");
-		setDebouncedUserSearch("");
 		setTemporalStatus("");
 		setOrdering("");
 		onUserIdFilterChange?.(undefined);
@@ -254,11 +260,8 @@ export function UserRoleList({
 							id="assignment-search"
 							inputSize="sm"
 							placeholder="Usuario o rol…"
-							value={search}
-							onChange={(e) => {
-								setSearch(e.target.value);
-								setPage(1);
-							}}
+							value={searchInput}
+							onChange={(e) => setSearchInput(e.target.value)}
 						/>
 					</div>
 					<div className="flex w-full flex-col gap-1.5 sm:w-56">
@@ -356,6 +359,11 @@ export function UserRoleList({
 				</Button>
 			</div>
 
+			{isFetching && !isLoading ? (
+				<p className="text-muted-foreground text-sm" role="status">
+					Actualizando…
+				</p>
+			) : null}
 			{feedback && (
 				<p className="text-muted-foreground text-sm" role="status">
 					{feedback}
