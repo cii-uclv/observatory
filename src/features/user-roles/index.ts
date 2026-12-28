@@ -38,7 +38,13 @@ export type {
 } from "./types";
 
 // Components
-export { RoleProfileEditor, UserRoleForm, UserRoleList, UserRolesView } from "./components";
+export {
+	RoleAssignmentFields,
+	RoleProfileEditor,
+	UserRoleForm,
+	UserRoleList,
+	UserRolesView,
+} from "./components";
 
 // Hooks
 export {
@@ -46,6 +52,7 @@ export {
 	USER_OPTIONS_QUERY_KEY,
 	USER_ROLE_ASSIGNMENTS_QUERY_KEY,
 	USER_ROLE_PROFILES_QUERY_KEY,
+	useRoleAssignmentDraft,
 	useRoleOptions,
 	useUserOption,
 	useUserOptions,
@@ -55,6 +62,17 @@ export {
 	useUserRoleProfiles,
 	useUserRolesByUser,
 } from "./hooks";
+
+// Lib
+export {
+	buildRoleAssignmentPayload,
+	createEmptyProfile,
+	DEFAULT_CREATE_ASSIGNMENT_REASON,
+	isProfileRoleCode,
+	PROFILE_ROLE_CODES,
+	type RoleAssignmentValues,
+	validateRoleAssignment,
+} from "./lib/role-assignment";
 
 // Services
 export {

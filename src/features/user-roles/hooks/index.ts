@@ -2,6 +2,7 @@
  * User-Role hooks barrel export.
  */
 
+export { useRoleAssignmentDraft } from "./useRoleAssignmentDraft";
 export {
 	ROLE_OPTIONS_QUERY_KEY,
 	USER_OPTIONS_QUERY_KEY,
