@@ -2,12 +2,36 @@
 
 import { useEffect, useState } from "react";
 
-import { Badge, Button, Checkbox, Combobox, Input, Label, Select, Textarea } from "@/components/ui";
+import { MoreHorizontal, Pencil, RefreshCw } from "lucide-react";
+
+import {
+	Badge,
+	Button,
+	Checkbox,
+	Combobox,
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogFooter,
+	DialogHeader,
+	DialogTitle,
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+	Input,
+	Label,
+	Select,
+	Textarea,
+} from "@/components/ui";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { getApiErrorMessage } from "@/lib/api";
+import { cn } from "@/lib/utils";
 
 import { useRoleOptions, useUserOption, useUserOptions, useUserRoleAssignments } from "../hooks";
 import type { TemporalStatus, UserRoleAssignment, UserRoleAssignmentUpdate } from "../types";
+
+import { ExpirationDateTimeField } from "./ExpirationDateTimeField";
 
 const TEMPORAL_STATUS_OPTIONS: { value: TemporalStatus; label: string }[] = [
 	{ value: "VIGENTE", label: "Vigente" },
@@ -15,15 +39,53 @@ const TEMPORAL_STATUS_OPTIONS: { value: TemporalStatus; label: string }[] = [
 	{ value: "INACTIVO", label: "Inactivo" },
 ];
 
-function statusBadge(status: TemporalStatus) {
-	const variants: Record<TemporalStatus, string> = {
-		VIGENTE: "bg-success/10 text-success border-success/20",
-		VENCIDO: "bg-destructive/10 text-destructive border-destructive/20",
-		INACTIVO: "bg-muted text-muted-foreground border-muted",
+type DerivedStatus = "VIGENTE" | "VENCIDA" | "INACTIVA" | "REVOCADA";
+
+function deriveStatus(assignment: UserRoleAssignment): {
+	status: DerivedStatus;
+	label: string;
+	variant: "success" | "destructive" | "secondary";
+	detail: string;
+} {
+	if (assignment.revoked_at) {
+		return {
+			status: "REVOCADA",
+			label: "Revocada",
+			variant: "secondary",
+			detail: `Revocada el ${new Date(assignment.revoked_at).toLocaleString("es-ES")}`,
+		};
+	}
+	if (!assignment.is_active) {
+		return {
+			status: "INACTIVA",
+			label: "Inactiva",
+			variant: "secondary",
+			detail: "Asignación desactivada",
+		};
+	}
+	if (assignment.temporal_status === "VENCIDO" || !assignment.is_valid) {
+		return {
+			status: "VENCIDA",
+			label: "Vencida",
+			variant: "destructive",
+			detail: assignment.expires_at
+				? `Venció el ${new Date(assignment.expires_at).toLocaleDateString()}`
+				: "Asignación vencida",
+		};
+	}
+	return {
+		status: "VIGENTE",
+		label: "Vigente",
+		variant: "success",
+		detail: "Asignación válida y activa",
 	};
+}
+
+function statusBadge(assignment: UserRoleAssignment) {
+	const { label, variant, detail } = deriveStatus(assignment);
 	return (
-		<Badge variant="outline" className={variants[status]}>
-			{status}
+		<Badge variant={variant} size="sm" title={detail}>
+			{label}
 		</Badge>
 	);
 }
@@ -351,11 +413,14 @@ export function UserRoleList({
 				</div>
 				<Button
 					size="sm"
+					variant="outline"
 					onClick={() => void refetch()}
 					disabled={isFetching}
-					className="self-start sm:self-auto"
+					aria-label="Refrescar asignaciones"
+					title="Refrescar"
+					className="self-start px-2 sm:self-auto"
 				>
-					Refrescar
+					<RefreshCw className={`size-4 ${isFetching ? "animate-spin" : ""}`} aria-hidden="true" />
 				</Button>
 			</div>
 
@@ -378,22 +443,22 @@ export function UserRoleList({
 			<div className="overflow-x-auto">
 				<table className="w-full text-sm">
 					<thead>
-						<tr className="text-muted-foreground border-b text-left">
-							<th className="pb-3">Usuario</th>
-							<th className="pb-3">Rol</th>
-							<th className="pb-3">Asignado</th>
-							<th className="pb-3">Vence</th>
-							<th className="pb-3">Estado</th>
-							<th className="pb-3">Válido</th>
-							<th className="pb-3">Activa</th>
-							<th className="pb-3">Razón</th>
-							<th className="pb-3 text-right">Acciones</th>
+						<tr className="text-muted-foreground border-b text-left text-xs tracking-wide uppercase">
+							<th className="pr-4 pb-3 font-medium">Usuario</th>
+							<th className="pr-4 pb-3 font-medium">Rol</th>
+							<th className="pr-4 pb-3 font-medium">Vigencia</th>
+							<th className="pr-4 pb-3 font-medium">Estado</th>
+							<th className="pr-4 pb-3 font-medium">Razón</th>
+							<th className="pb-3 text-right font-medium">Acciones</th>
 						</tr>
 					</thead>
 					<tbody>
 						{assignments.map((a) => (
-							<tr key={a.assignment_id} className="border-b align-top">
-								<td className="py-3">
+							<tr
+								key={a.assignment_id}
+								className="hover:bg-muted/40 border-b align-middle transition-colors"
+							>
+								<td className="py-3 pr-4">
 									<div className="font-medium">
 										{`${a.user.first_name} ${a.user.last_name}`.trim() || a.user.username}
 									</div>
@@ -401,47 +466,71 @@ export function UserRoleList({
 										{a.user.username} · {a.user.email}
 									</div>
 								</td>
-								<td className="py-3">
-									<div className="font-medium">{a.role.code}</div>
+								<td className="py-3 pr-4">
+									<div className="font-mono text-xs font-semibold">{a.role.code}</div>
 									<div className="text-muted-foreground text-xs">{a.role.full_name}</div>
 								</td>
-								<td className="py-3">{new Date(a.assigned_at).toLocaleDateString()}</td>
-								<td className="py-3">
-									{a.expires_at ? new Date(a.expires_at).toLocaleDateString() : "Permanente"}
+								<td className="py-3 pr-4 text-xs whitespace-nowrap">
+									<div>Desde {new Date(a.assigned_at).toLocaleDateString()}</div>
+									<div className="text-muted-foreground">
+										{a.expires_at
+											? `Hasta ${new Date(a.expires_at).toLocaleDateString()}`
+											: "Permanente"}
+									</div>
 								</td>
-								<td className="py-3">{statusBadge(a.temporal_status)}</td>
-								<td className="py-3">{a.is_valid ? "Sí" : "No"}</td>
-								<td className="py-3">{a.is_active ? "Sí" : "No"}</td>
-								<td className="max-w-xs py-3 text-xs">{a.assignment_reason}</td>
+								<td className="py-3 pr-4">{statusBadge(a)}</td>
+								<td className="max-w-xs py-3 pr-4 text-xs">
+									<p className="line-clamp-1" title={a.assignment_reason}>
+										{a.assignment_reason}
+									</p>
+								</td>
 								<td className="py-3 text-right">
-									<div className="flex flex-wrap justify-end gap-2">
-										{onSelectProfile ? (
-											<Button
-												size="sm"
-												variant="outline"
-												onClick={() => onSelectProfile(a.user.user_id, a.role.code)}
-											>
-												Perfil
-											</Button>
-										) : null}
-										<Button size="sm" variant="outline" onClick={() => startEdit(a)}>
-											Editar
-										</Button>
+									<div className="flex items-center justify-end gap-2">
 										<Button
 											size="sm"
-											variant="destructive"
-											onClick={() => startRevoke(a)}
-											disabled={a.revoked_at !== null}
+											variant="outline"
+											onClick={() => startEdit(a)}
+											aria-label={`Editar asignación de ${a.role.code} a ${a.user.username}`}
+											title="Editar"
+											className="px-2"
 										>
-											Revocar
+											<Pencil className="size-4" aria-hidden="true" />
 										</Button>
+										<DropdownMenu>
+											<DropdownMenuTrigger asChild>
+												<Button
+													size="sm"
+													variant="outline"
+													aria-label={`Más acciones para ${a.role.code} de ${a.user.username}`}
+													className="px-2"
+												>
+													<MoreHorizontal className="size-4" aria-hidden="true" />
+												</Button>
+											</DropdownMenuTrigger>
+											<DropdownMenuContent align="end">
+												{onSelectProfile ? (
+													<DropdownMenuItem
+														onSelect={() => onSelectProfile(a.user.user_id, a.role.code)}
+													>
+														Perfil
+													</DropdownMenuItem>
+												) : null}
+												<DropdownMenuItem
+													className="text-destructive focus:text-destructive"
+													disabled={a.revoked_at !== null}
+													onSelect={() => startRevoke(a)}
+												>
+													Revocar
+												</DropdownMenuItem>
+											</DropdownMenuContent>
+										</DropdownMenu>
 									</div>
 								</td>
 							</tr>
 						))}
 						{assignments.length === 0 && (
 							<tr>
-								<td colSpan={9} className="text-muted-foreground py-8 text-center">
+								<td colSpan={6} className="text-muted-foreground py-8 text-center">
 									No se encontraron asignaciones
 								</td>
 							</tr>
@@ -450,64 +539,134 @@ export function UserRoleList({
 				</table>
 			</div>
 
-			{editing && (
-				<div className="border-border space-y-3 rounded-md border p-4">
-					<div>
-						<p className="text-sm font-medium">
-							Editar asignación #{editing.assignment_id}: {editing.role.code} a{" "}
-							{editing.user.username}
-						</p>
-						<p className="text-muted-foreground text-xs">
-							Asignada el {new Date(editing.assigned_at).toLocaleString("es-ES")}
-						</p>
-					</div>
-					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-						<div>
-							<label htmlFor="edit_expires_at" className="mb-2 block text-sm font-medium">
-								Expiración (vacío = permanente)
-							</label>
-							<Input
-								id="edit_expires_at"
-								type="datetime-local"
-								value={editExpiresAt}
-								onChange={(e) => setEditExpiresAt(e.target.value)}
-							/>
-						</div>
-						<div className="flex items-end pb-1">
-							<Checkbox
-								id="edit_is_active"
-								label="Asignación activa"
-								checked={editActive}
-								onChange={(e) => setEditActive(e.target.checked)}
-							/>
-						</div>
-					</div>
-					<div>
-						<label htmlFor="edit_assignment_reason" className="mb-2 block text-sm font-medium">
-							Razón de la asignación (mínimo 10 caracteres)
-						</label>
-						<Textarea
-							id="edit_assignment_reason"
-							value={editReason}
-							onChange={(e) => setEditReason(e.target.value)}
-							rows={2}
-						/>
-					</div>
-					{editError && (
-						<p className="text-destructive text-sm" role="alert">
-							{editError}
-						</p>
-					)}
-					<div className="flex gap-2">
-						<Button size="sm" onClick={() => void confirmEdit()} disabled={updateAssignmentPending}>
-							{updateAssignmentPending ? "Guardando…" : "Guardar cambios"}
-						</Button>
-						<Button size="sm" variant="outline" onClick={() => setEditing(null)}>
-							Cancelar
-						</Button>
-					</div>
-				</div>
-			)}
+			<Dialog
+				open={editing !== null}
+				onOpenChange={(open) => {
+					if (!open) setEditing(null);
+				}}
+			>
+				<DialogContent className="animate-in fade-in-0 zoom-in-95 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl flex-col overflow-hidden p-0 duration-150">
+					{editing ? (
+						<form
+							className="flex min-h-0 flex-1 flex-col"
+							onSubmit={(event) => {
+								event.preventDefault();
+								void confirmEdit();
+							}}
+						>
+							<DialogHeader className="border-border border-b px-6 pt-6 pr-12 pb-5 text-left">
+								<div className="flex flex-wrap items-center gap-2.5">
+									<DialogTitle>Editar asignación</DialogTitle>
+									<Badge variant="outline" size="sm" className="font-mono">
+										#{editing.assignment_id}
+									</Badge>
+								</div>
+								<DialogDescription className="mt-1.5 space-y-1">
+									<span className="block">
+										<span className="text-foreground font-medium">{editing.role.code}</span>
+										<span> · {editing.role.full_name}</span>
+										<span className="text-muted-foreground"> para </span>
+										<span className="text-foreground font-medium">{editing.user.username}</span>
+									</span>
+									<span className="block text-xs">
+										Asignada el{" "}
+										{new Date(editing.assigned_at).toLocaleString("es-ES", {
+											dateStyle: "medium",
+											timeStyle: "short",
+										})}
+									</span>
+								</DialogDescription>
+							</DialogHeader>
+
+							<div className="space-y-5 overflow-y-auto px-6 py-5">
+								<div className="space-y-2">
+									<div className="flex items-baseline justify-between gap-3">
+										<label htmlFor="edit_expires_at" className="text-sm font-medium">
+											Expiración
+										</label>
+										<span className="text-muted-foreground text-xs">Vacío = permanente</span>
+									</div>
+									<ExpirationDateTimeField
+										id="edit_expires_at"
+										value={editExpiresAt}
+										onChange={(value) => {
+											setEditError(null);
+											setEditExpiresAt(value);
+										}}
+									/>
+									<p className="text-muted-foreground text-xs leading-relaxed">
+										Al elegir un día se asigna 23:59 por defecto. Puedes ajustar la hora.
+									</p>
+								</div>
+
+								<Checkbox
+									id="edit_is_active"
+									label={<span className="font-medium">Asignación activa</span>}
+									description="Permite usar el rol mientras esté dentro de su vigencia."
+									checked={editActive}
+									onChange={(e) => {
+										setEditError(null);
+										setEditActive(e.target.checked);
+									}}
+									containerClassName="border-border bg-surface-1 hover:bg-surface-2 w-full items-center rounded-md border px-3.5 py-3 transition-colors"
+								/>
+
+								<div className="space-y-2">
+									<div className="flex items-baseline justify-between gap-3">
+										<label htmlFor="edit_assignment_reason" className="text-sm font-medium">
+											Razón de la asignación
+										</label>
+										<span
+											className={cn(
+												"text-xs tabular-nums",
+												editReason.trim().length >= 10 ? "text-success" : "text-muted-foreground"
+											)}
+										>
+											{editReason.trim().length}/10 mínimo
+										</span>
+									</div>
+									<Textarea
+										id="edit_assignment_reason"
+										value={editReason}
+										onChange={(e) => {
+											setEditError(null);
+											setEditReason(e.target.value);
+										}}
+										rows={4}
+										placeholder="Motivo administrativo del cambio…"
+									/>
+									<p className="text-muted-foreground text-xs leading-relaxed">
+										Describe por qué se modifica la vigencia o el estado de la asignación.
+									</p>
+								</div>
+
+								{editError && (
+									<p
+										className="border-destructive/30 bg-destructive/10 text-destructive rounded-md border px-3 py-2 text-sm"
+										role="alert"
+									>
+										{editError}
+									</p>
+								)}
+							</div>
+
+							<DialogFooter className="border-border bg-surface-1/40 mt-0 flex flex-row justify-end gap-2 border-t px-6 py-4 sm:space-x-0">
+								<Button
+									type="button"
+									variant="outline"
+									onClick={() => setEditing(null)}
+									disabled={updateAssignmentPending}
+								>
+									Cancelar
+								</Button>
+								<Button type="submit" loading={updateAssignmentPending}>
+									{updateAssignmentPending ? "Guardando…" : "Guardar cambios"}
+								</Button>
+							</DialogFooter>
+						</form>
+					) : null}
+				</DialogContent>
+			</Dialog>
 
 			{revoking && (
 				<div className="border-border space-y-3 rounded-md border p-4">
