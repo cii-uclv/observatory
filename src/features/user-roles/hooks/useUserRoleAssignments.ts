@@ -98,11 +98,12 @@ export function useUserRolesByUser(
 export const USER_OPTIONS_QUERY_KEY = ["user-options"];
 export const ROLE_OPTIONS_QUERY_KEY = ["role-options"];
 
-export function useUserOptions(search?: string) {
+export function useUserOptions(search?: string, options?: { enabled?: boolean }) {
 	return useQuery({
 		queryKey: [...USER_OPTIONS_QUERY_KEY, search ?? ""],
 		queryFn: () => listUserOptions(search),
 		staleTime: 60_000,
+		enabled: options?.enabled ?? true,
 	});
 }
 

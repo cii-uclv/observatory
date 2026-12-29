@@ -44,6 +44,7 @@ export {
 	UserRoleForm,
 	UserRoleList,
 	UserRolesView,
+	UserSearchSelect,
 } from "./components";
 
 // Hooks

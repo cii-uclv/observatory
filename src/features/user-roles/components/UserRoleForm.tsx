@@ -1,16 +1,18 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 
-import { Button, Combobox, Input } from "@/components/ui";
+import { Button, Input } from "@/components/ui";
 import { getApiErrorMessage } from "@/lib/api";
 
-import { useUserOption, useUserOptions, useUserRoleAssignments } from "../hooks";
+import { useUserOption, useUserRoleAssignments } from "../hooks";
 import { useRoleAssignmentDraft } from "../hooks/useRoleAssignmentDraft";
 import { buildRoleAssignmentPayload } from "../lib/role-assignment";
 import type { UserOption } from "../types";
 
+import { ExpirationDateTimeField } from "./ExpirationDateTimeField";
 import { RoleAssignmentFields } from "./RoleAssignmentFields";
+import { UserSearchSelect } from "./UserSearchSelect";
 
 function userDisplayName(user: UserOption): string {
 	const fullName = `${user.first_name} ${user.last_name}`.trim();
@@ -24,39 +26,14 @@ interface UserRoleFormProps {
 
 export function UserRoleForm({ onSuccess, fixedUserId }: UserRoleFormProps = {}) {
 	const [userId, setUserId] = useState(fixedUserId ? String(fixedUserId) : "");
-	const [userSearch, setUserSearch] = useState("");
-	const [debouncedUserSearch, setDebouncedUserSearch] = useState("");
+	const [selectedPreview, setSelectedPreview] = useState<UserOption | null>(null);
 	const [submitError, setSubmitError] = useState<string | null>(null);
-	const draft = useRoleAssignmentDraft();
+	const draft = useRoleAssignmentDraft({ onChange: () => setSubmitError(null) });
 
-	useEffect(() => {
-		const timer = setTimeout(() => setDebouncedUserSearch(userSearch.trim()), 300);
-		return () => clearTimeout(timer);
-	}, [userSearch]);
-
-	const usersQuery = useUserOptions(debouncedUserSearch || undefined);
 	const effectiveUserId = fixedUserId ? String(fixedUserId) : userId;
 	const selectedUserId = Number(effectiveUserId) > 0 ? Number(effectiveUserId) : null;
 	const selectedUserQuery = useUserOption(selectedUserId);
-
-	const userOptions = useMemo(() => {
-		const options = usersQuery.data ?? [];
-		const selected = selectedUserQuery.data;
-		if (selected && !options.some((user) => user.user_id === selected.user_id)) {
-			return [selected, ...options];
-		}
-		return options;
-	}, [selectedUserQuery.data, usersQuery.data]);
-
-	const userComboboxOptions = useMemo(
-		() =>
-			userOptions.map((user) => ({
-				value: String(user.user_id),
-				label: userDisplayName(user),
-				description: user.email,
-			})),
-		[userOptions]
-	);
+	const selectedUser = selectedUserQuery.data ?? selectedPreview;
 
 	async function handleSubmit(e: React.FormEvent) {
 		e.preventDefault();
@@ -80,7 +57,7 @@ export function UserRoleForm({ onSuccess, fixedUserId }: UserRoleFormProps = {})
 			await createAssignment(payload);
 			if (!fixedUserId) {
 				setUserId("");
-				setUserSearch("");
+				setSelectedPreview(null);
 			}
 			draft.reset();
 			onSuccess?.();
@@ -91,11 +68,8 @@ export function UserRoleForm({ onSuccess, fixedUserId }: UserRoleFormProps = {})
 
 	const { createAssignment, createAssignmentPending } = useUserRoleAssignments();
 
-	const selectedUser =
-		selectedUserQuery.data ?? userOptions.find((u) => u.user_id === selectedUserId);
-
 	return (
-		<form onSubmit={handleSubmit} className="space-y-5">
+		<form onSubmit={handleSubmit} className="space-y-5" noValidate>
 			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 				<div className="space-y-2">
 					<label htmlFor="user_id" className="block text-sm font-medium">
@@ -115,42 +89,29 @@ export function UserRoleForm({ onSuccess, fixedUserId }: UserRoleFormProps = {})
 							readOnly
 						/>
 					) : (
-						<>
-							<Combobox
-								id="user_id"
-								value={effectiveUserId}
-								onChange={setUserId}
-								options={userComboboxOptions}
-								placeholder={usersQuery.isLoading ? "Cargando usuarios…" : "Seleccionar usuario…"}
-								searchPlaceholder="Buscar por nombre, usuario o correo…"
-								emptyMessage="No se encontraron usuarios"
-								isLoading={usersQuery.isLoading}
-								disabled={usersQuery.isLoading}
-								clearable
-								clearLabel="Quitar selección"
-								searchValue={userSearch}
-								onSearchChange={setUserSearch}
-							/>
-							{usersQuery.isError ? (
-								<p className="text-destructive text-xs" role="alert">
-									No se pudieron cargar los usuarios.
-								</p>
-							) : null}
-						</>
+						<UserSearchSelect
+							id="user_id"
+							selectedUser={selectedUser ?? null}
+							onSelect={(user) => {
+								setSubmitError(null);
+								setSelectedPreview(user);
+								setUserId(user ? String(user.user_id) : "");
+							}}
+						/>
 					)}
 				</div>
 				<div>
 					<label htmlFor="expires_at" className="mb-2 block text-sm font-medium">
 						Expiración (opcional)
 					</label>
-					<Input
+					<ExpirationDateTimeField
 						id="expires_at"
-						type="datetime-local"
 						value={draft.expiresAt}
-						onChange={(e) => draft.setExpiresAt(e.target.value)}
+						onChange={draft.setExpiresAt}
 					/>
 					<p className="text-muted-foreground mt-1 text-xs">
-						Déjala vacía para una asignación permanente.
+						Déjala vacía para una asignación permanente. Al elegir un día se asigna 23:59 por
+						defecto.
 					</p>
 				</div>
 			</div>

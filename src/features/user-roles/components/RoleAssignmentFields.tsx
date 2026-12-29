@@ -7,6 +7,8 @@ import { useRoleOptions } from "../hooks/useUserRoleAssignments";
 import { isProfileRoleCode } from "../lib/role-assignment";
 import type { RoleCode } from "../types";
 
+import { ExpirationDateTimeField } from "./ExpirationDateTimeField";
+
 interface RoleAssignmentFieldsProps {
 	draft: RoleAssignmentDraft;
 	showExpiresAt?: boolean;
@@ -67,14 +69,14 @@ export function RoleAssignmentFields({ draft, showExpiresAt = true }: RoleAssign
 							<label htmlFor="expires_at" className="mb-2 block text-sm font-medium">
 								Expiración (opcional)
 							</label>
-							<Input
+							<ExpirationDateTimeField
 								id="expires_at"
-								type="datetime-local"
 								value={draft.expiresAt}
-								onChange={(e) => draft.setExpiresAt(e.target.value)}
+								onChange={draft.setExpiresAt}
 							/>
 							<p className="text-muted-foreground mt-1 text-xs">
-								Déjala vacía para una asignación permanente.
+								Déjala vacía para una asignación permanente. Al elegir un día se asigna 23:59 por
+								defecto.
 							</p>
 						</div>
 					) : null}
